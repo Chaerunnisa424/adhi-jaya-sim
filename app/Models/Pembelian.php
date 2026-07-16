@@ -12,22 +12,36 @@ class Pembelian extends Model
     protected $fillable = [
         'kode_transaksi',
         'tgl_pembelian',
-        'id_supplier',  // <-- ini harus sesuai nama kolom di DB
+        'id_supplier',
+        'id_user',
+        'id_cabang',
         'catatan',
-        'total_bayar',
+        'total_bayar'
     ];
 
-    public $timestamps = true;
-
-    // Relasi ke supplier
+    // Relasi ke Supplier
     public function supplier()
     {
-        return $this->belongsTo(Supplier::class, 'id_supplier');
+        return $this->belongsTo(Supplier::class, 'id_supplier', 'id_supplier');
     }
 
-    // Relasi ke detail pembelian
+    // Relasi ke Detail Pembelian
     public function detail()
     {
-        return $this->hasMany(DetailPembelian::class, 'id_pembelian');
+        return $this->hasMany(DetailPembelian::class, 'id_pembelian', 'id_pembelian');
     }
+    public function cabang()
+    {
+        return $this->belongsTo(Cabang::class, 'id_cabang', 'id_cabang');
+    }
+    
+    public function returPembelian()
+{
+    return $this->hasMany(
+        ReturPembelian::class,
+        'id_pembelian',
+        'id_pembelian'
+    );
+}
+    
 }

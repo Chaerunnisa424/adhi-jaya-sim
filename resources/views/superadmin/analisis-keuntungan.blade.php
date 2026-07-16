@@ -20,6 +20,8 @@
     <!-- di dalam <head> -->
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
 
+    <!-- DataTables (show entries + search + sorting) -->
+    <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap4.min.css" rel="stylesheet">
 
 </head>
 
@@ -32,9 +34,9 @@
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
             <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
-
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
+            <a class="sidebar-brand d-flex align-items-center justify-content-center"
+               href="{{ url('/superadmin/dashboard') }}">
+                <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
             </a>
 
             <!-- Divider -->
@@ -56,7 +58,7 @@
             </div>
 
             <!-- Nav Item - Kategori -->
-            <li class="nav-item active">
+            <li class="nav-item">
                 <a class="nav-link" href="{{ url('/superadmin/kategoriproduk') }}">
                     <i class="fas fa-tags"></i>
                     <span>Kategori Produk</span>
@@ -84,6 +86,14 @@
                 <a class="nav-link" href="{{ url('/superadmin/user') }}">
                     <i class="fas fa-users"></i>
                     <span>Data User</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Data Cabang -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
+                    <i class="fas fa-building"></i>
+                    <span>Data Cabang</span>
                 </a>
             </li>
 
@@ -152,16 +162,16 @@
                 </a>
                 <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
                     </div>
                 </div>
             </li>
 
             <!-- Nav Item - Laporan Laba & Rugi -->
             <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan-labarugi') }}">
+                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
                     <i class="fas fa-chart-line"></i>
                     <span>Laporan Laba & Rugi</span>
                 </a>
@@ -176,7 +186,7 @@
             </div>
 
             <!-- Nav Item - Keuntungan Produk -->
-            <li class="nav-item">
+            <li class="nav-item active">
                 <a class="nav-link" href="{{ url('/superadmin/analisis-keuntungan') }}">
                     <i class="fas fa-balance-scale"></i>
                     <span>Keuntungan Produk</span>
@@ -191,392 +201,489 @@
                 </a>
             </li>
 
-            <!-- Sidebar Toggler (Sidebar) -->
-            {{-- <div class="text-center d-none d-md-inline">
-                <button class="rounded-circle border-0" id="sidebarToggle"></button>
-            </div> --}}
-
-
         </ul>
         <!-- End of Sidebar -->
 
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
 
-    <!-- Content Wrapper -->
-    <div id="content-wrapper" class="d-flex flex-column">
+            <!-- Main Content -->
+            <div id="content">
 
-        <!-- Main Content -->
-        <div id="content">
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <!-- Sidebar Toggle (Topbar) -->
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
 
-            <!-- Topbar -->
-            <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-                <!-- Sidebar Toggle (Topbar) -->
-                <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-                    <i class="fa fa-bars"></i>
-                </button>
+                    <!-- Topbar Search -->
+                    <form id="topbarSearchForm" class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search" onsubmit="return false;">
+                        <div class="input-group">
+                            <input type="text" id="topbarSearchInput" class="form-control bg-light border small" placeholder="Cari produk..."
+                                aria-label="Search" aria-describedby="basic-addon2">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="button" id="topbarSearchBtn">
+                                    <i class="fas fa-search fa-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
 
-                <!-- Topbar Search -->
-                <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-                    <div class="input-group">
-                        <input type="text" class="form-control bg-light border small" placeholder="Cari..."
-                            aria-label="Search" aria-describedby="basic-addon2">
+                    <!-- Topbar Navbar -->
+                    <ul class="navbar-nav ml-auto">
 
-                        <div class="input-group-append">
-                            <button class="btn btn-primary" type="button">
-                                <i class="fas fa-search fa-sm"></i>
+                        <!-- Nav Item - Alerts -->
+                        <li class="nav-item dropdown no-arrow mx-1">
+                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fas fa-bell fa-fw"></i>
+                                <span class="badge badge-danger badge-counter">3+</span>
+                            </a>
+                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="alertsDropdown">
+                                <h6 class="dropdown-header">Alerts Center</h6>
+                                <a class="dropdown-item d-flex align-items-center" href="#">
+                                    <div class="mr-3">
+                                        <div class="icon-circle bg-primary">
+                                            <i class="fas fa-file-alt text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="small text-gray-500">December 12, 2019</div>
+                                        <span class="font-weight-bold">A new monthly report is ready to download!</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </li>
+
+                        <div class="topbar-divider d-none d-sm-block"></div>
+
+                        <!-- Nav Item - User Information -->
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading + Export -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">
+                            Analisis Keuntungan Produk
+                        </h1>
+
+                        <div class="dropdown">
+                            <button class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown">
+                                <i class="fas fa-file-export mr-1"></i> Export
                             </button>
+                            <div class="dropdown-menu dropdown-menu-right shadow">
+    <a class="dropdown-item" href="{{ route('superadmin.analisis-keuntungan.export-pdf', request()->query()) }}">
+        <i class="fas fa-file-pdf mr-2 text-danger"></i>
+        Export PDF
+    </a>
+    <a class="dropdown-item" href="{{ route('superadmin.analisis-keuntungan.export-excel', request()->query()) }}">
+        <i class="fas fa-file-excel mr-2 text-success"></i>
+        Export Excel
+    </a>
+</div>
                         </div>
                     </div>
-                </form>
 
-            <!-- Topbar Navbar -->
-            <ul class="navbar-nav ml-auto">
+                    <!-- FILTER -->
+                    <div class="card shadow mb-4 card-header-transaksi">
+                        <div class="card-body">
 
-                <!-- Nav Item - Alerts -->
-                <li class="nav-item dropdown no-arrow mx-1">
-                    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fas fa-bell fa-fw"></i>
-                        <span class="badge badge-danger badge-counter">3+</span>
-                    </a>
-                    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="alertsDropdown">
-                        <h6 class="dropdown-header">Alerts Center</h6>
-                        <a class="dropdown-item d-flex align-items-center" href="#">
-                            <div class="mr-3">
-                                <div class="icon-circle bg-primary">
-                                    <i class="fas fa-file-alt text-white"></i>
+                            <h5 class="font-weight-bold mb-3 text-primary">
+                                <i class="fas fa-filter mr-1"></i>
+                                Filter Keuntungan Produk
+                            </h5>
+
+                            <form method="GET" action="{{ route('superadmin.analisis-keuntungan') }}">
+                                <div class="form-row align-items-end">
+
+                                    <!-- Dari Tanggal -->
+                                    <div class="form-group col-md-3">
+                                        <label>Dari Tanggal</label>
+                                        <input type="date" name="tanggal_mulai" class="form-control"
+                                               value="{{ request('tanggal_mulai') }}">
+                                    </div>
+
+                                    <!-- Sampai Tanggal -->
+                                    <div class="form-group col-md-3">
+                                        <label>Sampai Tanggal</label>
+                                        <input type="date" name="tanggal_selesai" class="form-control"
+                                               value="{{ request('tanggal_selesai') }}">
+                                    </div>
+
+                                    <!-- Cabang -->
+                                    <div class="form-group col-md-3">
+                                        <label>Cabang</label>
+                                        <select name="id_cabang" class="form-control">
+                                            <option value="">Semua Cabang</option>
+                                            @foreach($cabangList as $cabang)
+                                                <option value="{{ $cabang->id_cabang }}"
+                                                    {{ request('id_cabang') == $cabang->id_cabang ? 'selected' : '' }}>
+                                                    {{ $cabang->nama_cabang }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <!-- Kategori Produk -->
+                                    <div class="form-group col-md-2">
+                                        <label>Kategori</label>
+                                        <select name="kategori" class="form-control">
+                                            <option value="">Semua Kategori</option>
+                                            @foreach($kategoriList as $kategori)
+                                                <option value="{{ $kategori->id_kategori }}"
+                                                    {{ request('kategori') == $kategori->id_kategori ? 'selected' : '' }}>
+                                                    {{ $kategori->nama_kategori }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+
+                                    <!-- Button -->
+                                    <div class="form-group col-md-1">
+                                        <label class="d-block">&nbsp;</label>
+                                        <button type="submit" class="btn btn-primary btn-block" title="Terapkan Filter">
+                                            <i class="fas fa-filter"></i>
+                                        </button>
+                                    </div>
+
+                                </div>
+                            </form>
+
+                        </div>
+                    </div>
+
+                    <!-- CARD SUMMARY -->
+                    <div class="row">
+
+                        <!-- Total Produk -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Produk Terjual
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                {{ $analisis->count() }}
+                                            </div>
+                                        </div>
+                                        <div class="icon-circle bg-primary">
+                                            <i class="fas fa-box text-white"></i>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div>
-                                <div class="small text-gray-500">December 12, 2019</div>
-                                <span class="font-weight-bold">A new monthly report is ready to download!</span>
+                        </div>
+
+                        <!-- Total Terjual -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                Total Item Terjual
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                {{ number_format($analisis->sum('total_terjual')) }}
+                                            </div>
+                                        </div>
+                                        <div class="icon-circle bg-success">
+                                            <i class="fas fa-shopping-cart text-white"></i>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                        </a>
+                        </div>
+
+                        <!-- Total Keuntungan -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-info shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                Total Keuntungan
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                Rp {{ number_format($analisis->sum('keuntungan_total'),0,',','.') }}
+                                            </div>
+                                        </div>
+                                        <div class="icon-circle bg-info">
+                                            <i class="fas fa-wallet text-white"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Margin Rata-rata -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                Margin Rata-rata
+                                            </div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                                {{ number_format($analisis->avg('margin'),1) }}%
+                                            </div>
+                                        </div>
+                                        <div class="icon-circle bg-warning">
+                                            <i class="fas fa-chart-line text-white"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
-                </li>
 
-                <div class="topbar-divider d-none d-sm-block"></div>
+                    <!-- TABLE -->
+                    <div class="card shadow mb-4">
 
-                <!-- Nav Item - User Information -->
-                <li class="nav-item dropdown no-arrow">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                        <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
-                        </a>
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
-                        </a>
+                        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                            <h6 class="font-weight-bold m-0 text-primary">
+                                Daftar Keuntungan Produk
+                            </h6>
+                            <div class="d-flex align-items-center">
+                                <span class="mr-2 text-gray-600">Total Data:</span>
+                                <span class="badge badge-primary px-3 py-2">
+                                    {{ $analisis->count() }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+
+                            <div class="table-responsive">
+
+                                <!-- id="tableKeuntungan" dipakai DataTables untuk show entries + pencarian + sorting abjad -->
+                                <table class="table table-bordered table-hover" id="tableKeuntungan" width="100%" cellspacing="0">
+
+                                    <thead class="thead-light">
+                                        <tr class="text-center">
+                                            <th>No</th>
+                                            <th>Nama Produk</th>
+                                            <th>Kategori</th>
+                                            <th>Cabang</th>
+                                            <th>Total Terjual</th>
+                                            <th>Harga Beli</th>
+                                            <th>Harga Jual</th>
+                                            <th>Keuntungan / Item</th>
+                                            <th>Keuntungan Total</th>
+                                            <th>Margin</th>
+                                            <th>Stok Saat Ini</th>
+                                            <th>Periode</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+
+                                        @forelse($analisis as $item)
+
+                                        <tr>
+                                            <td class="text-center">{{ $loop->iteration }}</td>
+                                            <td><strong>{{ $item->nama_produk }}</strong></td>
+                                            <td>{{ $item->nama_kategori }}</td>
+                                            <td>{{ $item->nama_cabang ?? 'Semua Cabang' }}</td>
+                                            <td class="text-center">{{ number_format($item->total_terjual) }}</td>
+                                            <td>Rp {{ number_format($item->harga_beli,0,',','.') }}</td>
+                                            <td>Rp {{ number_format($item->harga_jual,0,',','.') }}</td>
+                                            <td class="text-success font-weight-bold">
+                                                Rp {{ number_format($item->keuntungan_per_item,0,',','.') }}
+                                            </td>
+                                            <td class="text-primary font-weight-bold">
+                                                Rp {{ number_format($item->keuntungan_total,0,',','.') }}
+                                            </td>
+                                            <td class="text-center">
+                                                @if($item->margin >= 30)
+                                                    <span class="badge badge-success">{{ number_format($item->margin,1) }}%</span>
+                                                @elseif($item->margin >= 15)
+                                                    <span class="badge badge-warning">{{ number_format($item->margin,1) }}%</span>
+                                                @else
+                                                    <span class="badge badge-danger">{{ number_format($item->margin,1) }}%</span>
+                                                @endif
+                                            </td>
+                                            <td class="text-center">
+                                                @if($item->stok <= 5)
+                                                    <span class="badge badge-danger">{{ $item->stok }}</span>
+                                                @elseif($item->stok <= 15)
+                                                    <span class="badge badge-warning">{{ $item->stok }}</span>
+                                                @else
+                                                    <span class="badge badge-success">{{ $item->stok }}</span>
+                                                @endif
+                                            </td>
+                                            <td class="text-center">
+                                                @if(request('periode'))
+                                                    {{ ucfirst(str_replace('_', ' ', request('periode'))) }}
+                                                @else
+                                                    Semua Periode
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        @empty
+
+                                        <tr>
+                                            <td colspan="12" class="text-center text-muted py-4">
+                                                Data keuntungan produk tidak ditemukan
+                                            </td>
+                                        </tr>
+
+                                        @endforelse
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
                     </div>
-                </li>
-            </ul>
-        </nav>
-        <!-- End of Topbar -->
 
-
-<!-- ===================================================================================================================================================== -->
-
-<!-- Begin Page Content -->
-<div class="container-fluid">
-
-    <!-- Page Heading + Export -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Laporan Keuntungan Produk</h1>
-
-        <div class="dropdown">
-            <button class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown">
-                <i class="fas fa-file-export mr-1"></i> Export
-            </button>
-            <div class="dropdown-menu dropdown-menu-right shadow">
-                <a class="dropdown-item" href="#"><i class="fas fa-file-pdf mr-2 text-danger"></i>Export PDF</a>
-                <a class="dropdown-item" href="#"><i class="fas fa-file-excel mr-2 text-success"></i>Export Excel</a>
-            </div>
-        </div>
-    </div>
-
-    <!-- FILTER KEUNTUNGAN -->
-<div class="card shadow mb-4 card-header-transaksi">
-    <div class="card-body">
-
-        <h5 class="font-weight-bold mb-3 text-primary">
-            <i class="fas fa-filter mr-1"></i> Filter Keuntungan Produk
-        </h5>
-
-        <form id="filterKeuntunganForm">
-
-            <div class="form-row d-flex align-items-end">
-
-                <!-- Tanggal Mulai -->
-                <div class="form-group col-md-2">
-                    <label for="startDate">Tanggal Mulai</label>
-                    <input type="date" class="form-control" id="startDate">
                 </div>
-
-                <!-- Tanggal Sampai -->
-                <div class="form-group col-md-2">
-                    <label for="endDate">Tanggal Sampai</label>
-                    <input type="date" class="form-control" id="endDate">
-                </div>
-
-                <!-- Urutkan -->
-                <div class="form-group col-md-2">
-                    <label for="sortKeuntungan">Urutkan</label>
-                    <select class="form-control" id="sortKeuntungan">
-                        <option value="desc">Keuntungan Tertinggi</option>
-                        <option value="asc">Keuntungan Terendah</option>
-                    </select>
-                </div>
-
-                <!-- Produk Search -->
-                <div class="form-group col-md-4">
-                    <label for="produkSearch">Cari Produk</label>
-                    <select class="form-control select2" id="produkSearch">
-                        <option value="">Semua Produk</option>
-                        <option>Pupuk A</option>
-                        <option>Pestisida B</option>
-                        <option>Benih C</option>
-                    </select>
-                </div>
-
-                <!-- Tombol Filter -->
-                <div class="form-group col-md-2">
-                    <button class="btn btn-primary btn-block">
-                        <i class="fas fa-search mr-1"></i> Filter
-                    </button>
-                </div>
+                <!-- End Page Content -->
 
             </div>
+            <!-- End Main Content -->
 
-        </form>
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Chaerunnisa Salsabila 2026</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End Footer -->
 
-    </div>
-</div>
-
-
-    <!-- TABEL KEUNTUNGAN PRODUK -->
-    <div class="card shadow mb-4 mt-4">
-        <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="font-weight-bold m-0" style="color:#609966;">Daftar Keuntungan Produk</h6>
-
-            <!-- Show entries -->
-            <div class="d-flex align-items-center">
-                <span class="mr-2 text-gray-600">Show</span>
-                <select class="custom-select custom-select-sm w-auto" id="showEntries">
-                    <option value="10">10</option>
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-                <span class="ml-2 text-gray-600">entries</span>
-            </div>
         </div>
-
-        <div class="card-body">
-            <table class="table table-bordered table-hover">
-                <thead class="thead-light">
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Produk</th>
-                        <th>Kategori</th>
-                        <th>Total Terjual</th>
-                        <th>Rata² Harga Beli</th>
-                        <th>Rata² Harga Jual</th>
-                        <th>Keuntungan Total</th>
-                        <th>Margin (%)</th>
-                        <th>Periode</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Pupuk A</td>
-                        <td>Pupuk</td>
-                        <td>320</td>
-                        <td>Rp 12.000</td>
-                        <td>Rp 17.000</td>
-                        <td>Rp 1.600.000</td>
-                        <td>29%</td>
-                        <td>01/01/2025 - 31/01/2025</td>
-                    </tr>
-
-                    <tr>
-                        <td>2</td>
-                        <td>Pestisida B</td>
-                        <td>Pestisida</td>
-                        <td>210</td>
-                        <td>Rp 22.000</td>
-                        <td>Rp 29.000</td>
-                        <td>Rp 1.470.000</td>
-                        <td>24%</td>
-                        <td>01/01/2025 - 31/01/2025</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-</div>
-<!-- End Page Content -->
-
-
-
-<!-- ===================================================================================================================================================== -->
-
-
-    <!-- Footer -->
-    <footer class="sticky-footer bg-white">
-        <div class="container my-auto">
-            <div class="copyright text-center my-auto">
-                <span>Copyright &copy; Adhi Rekso 2026</span>
-            </div>
-        </div>
-    </footer>
-    <!-- End of Footer -->
-
-</div>
-<!-- End of Content Wrapper -->
-
+        <!-- End of Content Wrapper -->
 
     </div>
     <!-- End of Page Wrapper -->
 
-    <!-- Scroll to Top Button-->
+    <!-- Scroll Top -->
     <a class="scroll-to-top rounded" href="#page-top">
         <i class="fas fa-angle-up"></i>
     </a>
 
-    <!-- Logout Modal-->
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
+    <!-- Logout Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1">
+        <div class="modal-dialog">
             <div class="modal-content">
-
                 <div class="modal-header">
-                    <h5 class="modal-title" id="logoutModalLabel">Keluar dari Aplikasi?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Tutup">
-                        <span aria-hidden="true">×</span>
+                    <h5 class="modal-title">Keluar dari Aplikasi?</h5>
+                    <button class="close" type="button" data-dismiss="modal">
+                        <span>×</span>
                     </button>
                 </div>
-
                 <div class="modal-body">
-                    Pilih "Logout" di bawah ini jika Anda yakin ingin mengakhiri sesi saat ini.
+                    Pilih logout jika ingin keluar dari aplikasi.
                 </div>
-
                 <div class="modal-footer">
-                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">Batal</button>
-                    <a class="btn btn-primary equal-btn" href="login.html">Logout</a>
+                    <button class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <a class="btn btn-primary" href="/">Logout</a>
                 </div>
-
             </div>
         </div>
     </div>
 
-
-    <!-- Bootstrap core JavaScript -->
+    <!-- JS -->
     <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-
-    <!-- Core plugin JavaScript -->
     <script src="{{ asset('vendor/jquery-easing/jquery.easing.min.js') }}"></script>
-
-    <!-- Custom scripts for all pages -->
     <script src="{{ asset('js/sb-admin-2.min.js') }}"></script>
 
-    <!-- Page level plugins -->
-    <script src="{{ asset('vendor/chart.js/Chart.min.js') }}"></script>
+    <!-- SweetAlert -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- Page level custom scripts -->
-    <script src="{{ asset('js/demo/chart-area-demo.js') }}"></script>
-    <script src="{{ asset('js/demo/chart-pie-demo.js') }}"></script>
+    <!-- DataTables (show entries + pencarian + sorting abjad) -->
+    <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap4.min.js"></script>
 
-    <!-- Tambahan: pastikan jQuery & Bootstrap collapse aktif -->
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Aktifkan semua dropdown collapse jika belum
-            $('.collapse').collapse({
-                toggle: false
+        $(document).ready(function () {
+
+            // Aktifkan DataTables pada tabel Keuntungan Produk:
+            // - "Show X entries" (dropdown jumlah baris per halaman)
+            // - Kotak pencarian bawaan DataTables ('f') sebagai satu-satunya pencarian tabel
+            // - Pengurutan abjad (klik header kolom, default urut abjad Nama Produk)
+            var tableKeuntungan = $('#tableKeuntungan').DataTable({
+                // Bungkus tiap elemen (length, table, info, pagination) dengan row/col Bootstrap
+                // supaya "Show entries" tidak tumpang tindih dengan tabel. Tanpa 'f' = tanpa kotak
+                // search bawaan di dalam card tabel, karena pencarian sudah difungsikan lewat
+                // kotak "Cari..." di Topbar.
+                dom: "<'row mb-2'<'col-sm-12 col-md-4'l><'col-sm-12 col-md-8'>>" +
+                     "<'row'<'col-sm-12't>>" +
+                     "<'row mt-2'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Semua"]],
+                pageLength: 10,
+                order: [[1, 'asc']], // urut abjad berdasarkan kolom "Nama Produk"
+                columnDefs: [
+                    { orderable: false, targets: 0 } // kolom "No" tidak perlu di-sort
+                ],
+                language: {
+                    lengthMenu: "Tampilkan _MENU_ data",
+                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+                    infoEmpty: "Tidak ada data yang ditampilkan",
+                    infoFiltered: "(disaring dari _MAX_ total data)",
+                    zeroRecords: "Data tidak ditemukan",
+                    paginate: {
+                        previous: "Sebelumnya",
+                        next: "Berikutnya"
+                    }
+                },
+                // Nomor urut "No" selalu 1, 2, 3, ... mengikuti urutan/hasil filter yang tampil
+                drawCallback: function () {
+                    this.api().column(0, { search: 'applied', order: 'applied' }).nodes().each(function (cell, i) {
+                        cell.innerHTML = i + 1;
+                    });
+                }
             });
 
-            // Tambahan: pastikan klik sidebar bekerja
-            $('[data-toggle="collapse"]').on('click', function (e) {
-                e.preventDefault();
-                var target = $(this).attr('data-target');
-                $(target).collapse('toggle');
+            // Fungsikan kotak "Cari..." di Topbar sebagai pencarian tabel Keuntungan Produk
+            // (mencari berdasarkan seluruh kolom tabel, bukan hanya nama produk)
+            $('#topbarSearchInput').on('keyup', function () {
+                tableKeuntungan.search(this.value).draw();
             });
+
+            $('#topbarSearchBtn').on('click', function () {
+                tableKeuntungan.search($('#topbarSearchInput').val()).draw();
+            });
+
         });
     </script>
-   <script>
-$(document).ready(function(){
-    $('.editBtn').click(function(){
-        var id = $(this).data('id');
-        var nama = $(this).data('nama');
-
-        // Set value input modal
-        $('#edit_nama_kategori').val(nama);
-
-        // Set action form ke route update dengan ID kategori
-        $('#editForm').attr('action', '/superadmin/kategoriproduk/update/' + id);
-
-        // Tampilkan modal
-        $('#editKategoriModal').modal('show');
-    });
-});
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-function hapusKategori(id) {
-  Swal.fire({
-    title: 'Yakin ingin menghapus kategori ini?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'OK',
-    cancelButtonText: 'Batal',
-    customClass: {
-      confirmButton: 'btn btn-primary mx-2 swal-btn',
-      cancelButton: 'btn btn-cancel mx-2 swal-btn'
-    },
-    buttonsStyling: false
-  }).then((result) => {
-    if (result.isConfirmed) {
-      document.getElementById('delete-form-' + id).submit();
-
-      // (Opsional) Tampilkan notifikasi sukses
-      Swal.fire({
-        title: 'Terhapus!',
-        text: 'Kategori telah dihapus.',
-        icon: 'success',
-        confirmButtonText: 'OK',
-        customClass: {
-          confirmButton: 'btn btn-primary swal-btn'
-        },
-        buttonsStyling: false
-      });
-    }
-  });
-}
-</script>
-<script>
-    $(document).ready(function() {
-        $('.select2').select2({
-            width: '100%'
-        });
-    });
-</script>
-
-
-
 
 </body>
 </html>
-

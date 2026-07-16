@@ -33,11 +33,12 @@
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+<!-- Sidebar - Brand -->
+<a class="sidebar-brand d-flex align-items-center justify-content-center"
+   href="{{ url('/superadmin/dashboard') }}">
 
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
-            </a>
+    <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
+</a>
 
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
@@ -86,6 +87,14 @@
                 <a class="nav-link" href="{{ url('/superadmin/user') }}">
                     <i class="fas fa-users"></i>
                     <span>Data User</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Data Cabang -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
+                    <i class="fas fa-building"></i>
+                    <span>Data Cabang</span>
                 </a>
             </li>
 
@@ -154,16 +163,16 @@
                 </a>
                 <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
                     </div>
                 </div>
             </li>
 
             <!-- Nav Item - Laporan Laba & Rugi -->
             <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan-labarugi') }}">
+                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
                     <i class="fas fa-chart-line"></i>
                     <span>Laporan Laba & Rugi</span>
                 </a>
@@ -260,26 +269,34 @@
                 <div class="topbar-divider d-none d-sm-block"></div>
 
                 <!-- Nav Item - User Information -->
-                <li class="nav-item dropdown no-arrow">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                        <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
-                        </a>
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
-                        </a>
-                    </div>
-                </li>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                {{-- <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Settings
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Activity Log
+                                </a> --}}
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
             </ul>
         </nav>
         <!-- End of Topbar -->
@@ -287,7 +304,9 @@
 
 <!-- ===================================================================================================================================================== -->
 
-<!-- Begin Page Content -->
+
+
+<!-- Card Form -->
 <div class="container-fluid">
 
     <!-- Page Heading -->
@@ -297,7 +316,8 @@
         </h1>
     </div>
 
-    <!-- Card Form -->
+
+     <!-- Card Form -->
     <div class="card shadow mb-4">
         <div class="card-header py-3">
             <h6 class="m-0 font-weight-bold text-primary text-left">
@@ -305,123 +325,292 @@
             </h6>
         </div>
 
-        <div class="card-body">
 
-            <!-- Tampilkan Error -->
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
+    <div class="card-body">
+
+        <!-- Error -->
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('superadmin.produk.store') }}" method="POST">
+            @csrf
+
+            <!-- Nama Produk & Kode Produk -->
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label>
+                        <i class="fas fa-tag mr-1 text-primary"></i>
+                        Nama Produk
+                    </label>
+
+                    <input type="text"
+                           name="nama_produk"
+                           class="form-control"
+                           value="{{ old('nama_produk') }}"
+                           placeholder="Masukkan nama produk"
+                           required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>
+                        <i class="fas fa-barcode mr-1 text-primary"></i>
+                        Kode Produk
+                    </label>
+
+                    <input type="text"
+                           name="kode_produk"
+                           class="form-control"
+                           value="{{ old('kode_produk') }}"
+                           placeholder="Masukkan kode produk"
+                           required>
+                </div>
+
+            </div>
+
+            <!-- Supplier & Kategori -->
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label>
+                        <i class="fas fa-truck mr-1 text-primary"></i>
+                        Supplier
+                    </label>
+
+                    <select name="id_supplier"
+                            class="form-control"
+                            required>
+
+                        <option value="">
+                            Pilih Supplier
+                        </option>
+
+                        @foreach ($supplier as $s)
+                            <option value="{{ $s->id_supplier }}"
+                                {{ old('id_supplier') == $s->id_supplier ? 'selected' : '' }}>
+                                {{ $s->nama_supplier }}
+                            </option>
                         @endforeach
-                    </ul>
-                </div>
-            @endif
 
-            <form action="{{ route('superadmin.produk.store') }}" method="POST">
-                @csrf
-
-                <div class="row">
-                    <!-- Nama Produk -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-tag mr-1 text-primary"></i> Nama Produk</label>
-                        <input type="text" name="nama_produk" class="form-control"
-                               value="{{ old('nama_produk') }}"
-                               placeholder="Masukkan nama produk" required>
-                    </div>
-
-                    <!-- Kode Produk -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-barcode mr-1 text-primary"></i> Kode Produk</label>
-                        <input type="text" name="kode_produk" class="form-control"
-                               value="{{ old('kode_produk') }}"
-                               placeholder="Masukkan kode produk" required>
-                    </div>
+                    </select>
                 </div>
 
-                <div class="row">
-                    <!-- Kategori dari Database -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-list mr-1 text-primary"></i> Kategori</label>
-                        <select name="id_kategori" class="form-control" required>
-                            <option value="" disabled selected>Pilih kategori</option>
+                <div class="col-md-6 mb-3">
+                    <label>
+                        <i class="fas fa-list-alt mr-1 text-primary"></i>
+                        Kategori
+                    </label>
 
-                            @foreach ($kategori as $k)
-                                <option value="{{ $k->id_kategori }}"
-                                    {{ old('id_kategori') == $k->id_kategori ? 'selected' : '' }}>
-                                    {{ $k->nama_kategori }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select name="id_kategori"
+                            class="form-control"
+                            required>
 
-                    <!-- Satuan -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-balance-scale mr-1 text-primary"></i> Satuan</label>
-                        <select name="satuan" class="form-control" required>
-                            <option value="" disabled selected>Pilih satuan</option>
+                        <option value="">
+                            Pilih Kategori
+                        </option>
 
-                            <option {{ old('satuan') == 'Kg' ? 'selected' : '' }}>Kg</option>
-                            <option {{ old('satuan') == 'Botol' ? 'selected' : '' }}>Botol</option>
-                            <option {{ old('satuan') == 'Karung' ? 'selected' : '' }}>Karung</option>
-                            <option {{ old('satuan') == 'Pcs' ? 'selected' : '' }}>Pcs</option>
-                        </select>
-                    </div>
+                        @foreach ($kategori as $k)
+                            <option value="{{ $k->id_kategori }}"
+                                {{ old('id_kategori') == $k->id_kategori ? 'selected' : '' }}>
+                                {{ $k->nama_kategori }}
+                            </option>
+                        @endforeach
+
+                    </select>
                 </div>
 
-                <div class="row">
-                    <!-- Harga Beli -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-money-bill-wave mr-1 text-primary"></i> Harga Beli (Rp)</label>
-                        <input type="number" name="harga_beli" class="form-control"
-                               value="{{ old('harga_beli') }}"
-                               placeholder="Masukkan harga beli" required>
-                    </div>
+            </div>
 
-                    <!-- Harga Jual -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-tags mr-1 text-primary"></i> Harga Jual (Rp)</label>
-                        <input type="number" name="harga_jual" class="form-control"
-                               value="{{ old('harga_jual') }}"
-                               placeholder="Masukkan harga jual" required>
-                    </div>
-                </div>
+     
 
-                <div class="row">
-                    <!-- Stok -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-boxes mr-1 text-primary"></i> Stok</label>
-                        <input type="number" name="stok" class="form-control"
-                               value="{{ old('stok') }}"
-                               placeholder="Masukkan stok" required>
-                    </div>
+         <!-- Satuan -->
+<!-- Satuan -->
+<div class="row">
 
-                    <!-- Stok Minimum -->
-                    <div class="col-md-6 mb-3">
-                        <label><i class="fas fa-exclamation-triangle mr-1 text-primary"></i> Stok Minimum</label>
-                        <input type="number" name="stok_minimum" class="form-control"
-                               value="{{ old('stok_minimum') }}"
-                               placeholder="Masukkan stok minimum" required>
-                    </div>
-                </div>
+    <div class="col-md-6 mb-3">
 
-                <!-- Tombol -->
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save mr-2"></i> Simpan
-                    </button>
+        <label>
+            <i class="fas fa-balance-scale mr-1 text-primary"></i>
+            Satuan
+        </label>
 
-                    <button type="reset" class="btn btn-warning ml-2 text-white">
-                        <i class="fas fa-redo mr-2"></i> Reset
-                    </button>
-                </div>
+        <div class="input-group">
 
-            </form>
+            <select name="id_satuan"
+                    class="form-control"
+                    required>
+
+                <option value="">
+                    Pilih Satuan
+                </option>
+
+                @foreach($satuan as $s)
+                    <option value="{{ $s->id_satuan }}">
+                        {{ $s->nama_satuan }}
+                    </option>
+                @endforeach
+
+            </select>
+
+            <div class="input-group-append">
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        data-toggle="modal"
+                        data-target="#modalTambahSatuan">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+
         </div>
+
     </div>
 
 </div>
-<!-- End of Main Content -->
+
+<!-- Harga -->
+<div class="row">
+
+    <div class="col-md-6 mb-3">
+
+        <label>
+            <i class="fas fa-money-bill-wave mr-1 text-primary"></i>
+            Harga Beli (Rp)
+        </label>
+
+        <input type="number"
+               name="harga_beli"
+               class="form-control"
+               value="{{ old('harga_beli') }}"
+               placeholder="Masukkan harga beli"
+               required>
+
+    </div>
+
+    <div class="col-md-6 mb-3">
+
+        <label>
+            <i class="fas fa-tags mr-1 text-primary"></i>
+            Harga Jual (Rp)
+        </label>
+
+        <input type="number"
+               name="harga_jual"
+               class="form-control"
+               value="{{ old('harga_jual') }}"
+               placeholder="Masukkan harga jual"
+               required>
+
+    </div>
+
+</div>
+
+<hr>
+
+<div class="mt-4">
+
+    <a href="{{ url()->previous() }}"
+       class="btn btn-secondary">
+        <i class="fas fa-arrow-left mr-1"></i>
+        Kembali
+    </a>
+
+    <button type="submit"
+            class="btn btn-primary">
+        <i class="fas fa-save mr-1"></i>
+        Simpan
+    </button>
+
+    <button type="reset"
+            class="btn btn-warning text-white">
+        <i class="fas fa-redo mr-1"></i>
+        Reset
+    </button>
+
+</div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+
+<!-- MODAL TAMBAH SATUAN -->
+<!-- Modal Tambah Satuan -->
+<div class="modal fade"
+     id="modalTambahSatuan"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header bg-primary text-white">
+
+                <h5 class="modal-title">
+                    Tambah Satuan
+                </h5>
+
+                <button type="button"
+                        class="close text-white"
+                        data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+
+            </div>
+
+            <form id="formSatuan">
+
+                @csrf
+
+                <div class="modal-body">
+
+                    <label>Nama Satuan</label>
+
+                    <input type="text"
+                           id="nama_satuan"
+                           name="nama_satuan"
+                           class="form-control"
+                           placeholder="Contoh: Dus"
+                           required>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-dismiss="modal">
+                        Batal
+                    </button>
+
+                    <button type="button"
+                            id="btnSimpanSatuan"
+                            class="btn btn-primary">
+                        Simpan
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
 
 
 
@@ -433,7 +622,7 @@
     <footer class="sticky-footer bg-white">
         <div class="container my-auto">
             <div class="copyright text-center my-auto">
-                <span>Copyright &copy; Adhi Rekso 2026</span>
+                <span>Copyright &copy; Chaerunnisa Salsabila 2026</span>
             </div>
         </div>
     </footer>
@@ -469,8 +658,12 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">Batal</button>
-                    <a class="btn btn-primary equal-btn" href="login.html">Logout</a>
+                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">
+                        Batal
+                    </button>
+                    <a class="btn btn-primary equal-btn" href="/">
+                        Logout
+                    </a>
                 </div>
 
             </div>
@@ -544,6 +737,39 @@ function hapusProduk() {
     }
   });
 }
+</script>
+
+<script>
+$('#btnSimpanSatuan').click(function () {
+
+    $.ajax({
+        url: "{{ route('superadmin.produk.satuan.store') }}",
+        type: "POST",
+        data: {
+            _token: "{{ csrf_token() }}",
+            nama_satuan: $('#nama_satuan').val()
+        },
+
+        success: function(res) {
+
+            $('select[name="id_satuan"]').append(
+                `<option value="${res.id}" selected>${res.nama}</option>`
+            );
+
+            $('#modalTambahSatuan').modal('hide');
+            $('#nama_satuan').val('');
+
+        },
+
+        error: function(xhr) {
+
+            alert(xhr.responseJSON.message || 'Gagal menambah satuan');
+
+        }
+    });
+
+});
+
 </script>
 
 </body>

@@ -6,6 +6,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">   
     <meta name="description" content="">
     <meta name="author" content="">
 
@@ -19,6 +20,8 @@
     <link href="{{ asset('css/sb-admin-2.min.css') }}" rel="stylesheet">
     <!-- di dalam <head> -->
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
 
 
 </head>
@@ -31,11 +34,12 @@
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+<!-- Sidebar - Brand -->
+<a class="sidebar-brand d-flex align-items-center justify-content-center"
+   href="{{ url('/superadmin/dashboard') }}">
 
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
-            </a>
+    <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
+</a>
 
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
@@ -84,6 +88,14 @@
                 <a class="nav-link" href="{{ url('/superadmin/user') }}">
                     <i class="fas fa-users"></i>
                     <span>Data User</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Data Cabang -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
+                    <i class="fas fa-building"></i>
+                    <span>Data Cabang</span>
                 </a>
             </li>
 
@@ -150,22 +162,23 @@
                     <i class="fas fa-file-alt"></i>
                     <span>Laporan Transaksi</span>
                 </a>
-                <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
+                   <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
                     </div>
                 </div>
             </li>
 
             <!-- Nav Item - Laporan Laba & Rugi -->
             <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan-labarugi') }}">
+                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
                     <i class="fas fa-chart-line"></i>
                     <span>Laporan Laba & Rugi</span>
                 </a>
             </li>
+
 
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">
@@ -232,53 +245,124 @@
             <!-- Topbar Navbar -->
             <ul class="navbar-nav ml-auto">
 
-                <!-- Nav Item - Alerts -->
-                <li class="nav-item dropdown no-arrow mx-1">
-                    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fas fa-bell fa-fw"></i>
-                        <span class="badge badge-danger badge-counter">3+</span>
-                    </a>
-                    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="alertsDropdown">
-                        <h6 class="dropdown-header">Alerts Center</h6>
-                        <a class="dropdown-item d-flex align-items-center" href="#">
-                            <div class="mr-3">
-                                <div class="icon-circle bg-primary">
-                                    <i class="fas fa-file-alt text-white"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="small text-gray-500">December 12, 2019</div>
-                                <span class="font-weight-bold">A new monthly report is ready to download!</span>
-                            </div>
-                        </a>
-                    </div>
-                </li>
+                     <!-- Nav Item - Alerts -->
+<li class="nav-item dropdown no-arrow mx-1">
 
-                <div class="topbar-divider d-none d-sm-block"></div>
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="alertsDropdown"
+       role="button"
+       data-toggle="dropdown"
+       aria-haspopup="true"
+       aria-expanded="false">
+
+        <i class="fas fa-bell fa-fw"></i>
+
+        @if(isset($unreadCount) && $unreadCount > 0)
+
+            <span class="badge badge-danger badge-counter">
+                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+            </span>
+
+        @endif
+
+    </a>
+
+    <!-- DROPDOWN -->
+    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+         aria-labelledby="alertsDropdown">
+
+        <h6 class="dropdown-header">
+            Notifikasi
+        </h6>
+
+        @forelse($notifikasi ?? [] as $notif)
+
+            <a class="dropdown-item d-flex align-items-center
+                {{ $notif->status == 'unread' ? 'bg-light' : '' }}"
+               href="{{ route('notifikasi.read', $notif->id_notifikasi) }}">
+
+                <div class="mr-3">
+
+                    <div class="icon-circle
+                        {{ $notif->status == 'unread' ? 'bg-primary' : 'bg-secondary' }}">
+
+                        <i class="fas fa-bell text-white"></i>
+
+                    </div>
+
+                </div>
+
+                <div class="w-100">
+
+                    <div class="small text-gray-500">
+
+                        {{ \Carbon\Carbon::parse($notif->created_at)->format('d M Y H:i') }}
+
+                    </div>
+
+                    <span class="{{ $notif->status == 'unread' ? 'font-weight-bold text-dark' : 'text-gray-700' }}">
+
+                        {{ $notif->pesan }}
+
+                    </span>
+
+                </div>
+
+            </a>
+
+        @empty
+
+            <a class="dropdown-item text-center small text-gray-500">
+                Tidak ada notifikasi
+            </a>
+
+        @endforelse
+
+        <!-- LIHAT SEMUA -->
+        <a class="dropdown-item text-center small text-primary"
+           href="{{ route('notifikasi.index') }}">
+
+            Tampilkan Semua Notifikasi
+
+        </a>
+
+    </div>
+
+</li>
+
+<div class="topbar-divider d-none d-sm-block"></div>
+
 
                 <!-- Nav Item - User Information -->
-                <li class="nav-item dropdown no-arrow">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                        <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
-                        </a>
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
-                        </a>
-                    </div>
-                </li>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                {{-- <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Settings
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Activity Log
+                                </a> --}}
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
             </ul>
         </nav>
         <!-- End of Topbar -->
@@ -303,25 +387,52 @@
             <form id="headerForm">
                 <div class="form-row">
 
-                    <!-- Kode Transaksi -->
-                    <div class="form-group col-md-4">
-                        <label for="kode_transaksi">Kode Transaksi</label>
-                        <input type="text" class="form-control" id="kode_transaksi"
-                               value="TRX{{ date('YmdHis') }}" readonly>
+                    <div class="form-group col-md-3">
+                        <label>Kode Transaksi</label>
+                        <input type="text" class="form-control"
+                            id="kode_transaksi"
+                            value="{{ $kodeTransaksi }}" readonly>
                     </div>
 
-                    <!-- Tanggal -->
-                    <div class="form-group col-md-4">
-                        <label for="tgl_transaksi">Tanggal</label>
-                        <input type="date" class="form-control" id="tgl_transaksi"
-                               value="{{ date('Y-m-d') }}" required>
+                    <div class="form-group col-md-3">
+                        <label>Tanggal</label>
+                        <input type="text" class="form-control"
+                            id="tgl_transaksi"
+                            value="{{ now()->format('Y-m-d') }}" readonly>
+                    </div>
+
+                    <!-- CABANG -->
+                    @php
+                        $isSuperAdmin = auth()->user()->role === 'Super Admin';
+                    @endphp
+
+                    <div class="form-group col-md-3">
+                        <label>Cabang</label>
+
+                        @if($isSuperAdmin)
+                            <select class="form-control" id="id_cabang">
+                                <option value="">-- Pilih Cabang --</option>
+                                @foreach($cabang as $c)
+                                    <option value="{{ $c->id_cabang }}">
+                                        {{ $c->nama_cabang }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        @else
+                            <input type="text" class="form-control"
+                                value="{{ auth()->user()->cabang->nama_cabang ?? '-' }}" readonly>
+
+                            <!-- 🔥 FIX: pastikan ID ADA -->
+                            <input type="hidden" id="id_cabang"
+                                value="{{ auth()->user()->id_cabang }}">
+                        @endif
                     </div>
 
                     <!-- Catatan -->
-                    <div class="form-group col-md-4">
-                        <label for="catatan_transaksi">Catatan</label>
+                    <div class="form-group col-md-3">
+                        <label>Catatan</label>
                         <input type="text" class="form-control" id="catatan_transaksi"
-                               placeholder="Catatan tambahan...">
+                            placeholder="Catatan tambahan...">
                     </div>
 
                 </div>
@@ -332,30 +443,35 @@
     <div class="row">
 
     <!-- Form Tambah Produk -->
-     <div class="col-md-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Tambah Produk</h6>
-                </div>
-                <div class="card-body">
-                    <form id="formTambahProduk" onsubmit="return false;">
-                        <div class="form-group">
-                            <label for="kode_produk">Produk</label>
-                            <select class="form-control select2" id="kode_produk" required>
-                                <option value="">-- Pilih Produk --</option>
-                                @foreach($produk as $p)
-                                    <option value="{{ $p->kode_produk }}" data-harga="{{ $p->harga_beli }}">
-                                        {{ $p->kode_produk }} - {{ $p->nama_produk }}
-                                    </option>
-                                @endforeach
-                            </select>
-
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Tambah Produk</h6>
+            </div>
+            <div class="card-body">
+                <form id="formTambahProduk" onsubmit="return false;">
+                    
+                    <div class="form-group">
+                        <label class="font-weight-bold">Produk</label>
+                        <select class="form-control select2" id="kode_produk" style="width: 100%;" required>
+                            <option></option>
+                            @foreach($produk as $p)
+                               <option value="{{ $p->kode_produk }}"
+                                    data-nama="{{ $p->nama_produk }}"
+                                    data-harga="{{ $p->harga_jual }}"
+                                    data-stok="{{ $p->stok }}"
+                                    data-stokminimum="{{ $p->stok_minimum }}">
+                                    {{ $p->kode_produk }} - {{ $p->nama_produk }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="form-group">
-                        <label for="jumlah">Jumlah</label>
+                        <label>Jumlah</label>
                         <input type="number" class="form-control" id="jumlah"
-                            placeholder="Jumlah Terjual" required>
+                            placeholder="Qty" required>
+                        <small id="infoStok" class="text-muted"></small>
                     </div>
 
                     <button type="button" id="btnTambah" class="btn btn-primary btn-block">
@@ -367,159 +483,275 @@
         </div>
     </div>
 
-<!-- Tabel Output Transaksi -->
-<div class="col-md-8">
-    <div class="card shadow mb-4">
+    <!-- Tabel Output -->
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
 
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Daftar Produk</h6>
-        </div>
-
-        <div class="card-body">
-
-            <!-- Tabel -->
-            <div class="table-responsive">
-                <table class="table table-bordered text-left" id="tabelTransaksi" width="100%" cellspacing="0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>Kode Produk</th>
-                            <th>Nama Produk</th>
-                            <th>Jumlah</th>
-                            <th>Harga Jual (Rp)</th>
-                            <th>Subtotal (Rp)</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Data dari JS -->
-                    </tbody>
-                </table>
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Daftar Produk</h6>
             </div>
 
-            <!-- Total Bayar -->
-            <div class="mt-3 p-3"
-                style="background-color: #EBF2E8; font-weight:bold; text-align:right; font-size:2rem; color:#333;">
-                Total Bayar: <span id="totalBayar">Rp 0,-</span>
-            </div>
+            <div class="card-body">
 
-            <!-- Tombol Simpan & Reset -->
-            <div class="mt-3 text-right">
-                <button class="btn btn-primary" id="btnSimpan">
-                    <i class="fas fa-save mr-1"></i> Simpan
-                </button>
-                <button class="btn btn-warning" id="btnReset">
-                    <i class="fas fa-redo mr-1"></i> Reset
-                </button>
-            </div>
+                <div class="table-responsive">
+                    <table class="table table-bordered" id="tabelTransaksi">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Kode</th>
+                                <th>Nama</th>
+                                <th>Qty</th>
+                                <th>Harga</th>
+                                <th>Subtotal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
 
-                    <!-- FORM HIDDEN UNTUK SIMPAN -->
-                    <form id="formSimpan" action="{{ route('superadmin.penjualan.store') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="kode_transaksi" id="input_kode_transaksi">
-                        <input type="hidden" name="tgl_penjualan" id="input_tgl_penjualan">
-                        <input type="hidden" name="total_harga" id="input_total_harga">
-                        <input type="hidden" name="detail_penjualan" id="input_items">
-                    </form>
+                <!-- TOTAL -->
+                <div class="mt-3 p-3 text-right"
+                    style="background:#EBF2E8; font-weight:bold; font-size:2rem;">
+                    Total Bayar: <span id="totalBayar">Rp 0,-</span>
+                </div>
 
+                <!-- ================= METODE ================= -->
+                <div class="row mt-3">
 
+                    <div class="col-md-6">
+                        <div class="card shadow-sm border-left-success">
+                            <div class="card-header bg-success text-white py-2">
+                                Metode Pembayaran
+                            </div>
+
+                            <div class="card-body">
+
+                                <select class="form-control mb-3" id="metode_pembayaran">
+                                    <option value="">-- Pilih Metode --</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="transfer">Transfer</option>
+                                </select>
+
+                                <!-- CASH -->
+                                <div id="formCash" style="display:none;">
+                                    <input type="number" id="uangDiterima"
+                                        class="form-control mb-3"
+                                        placeholder="Uang diterima">
+
+                                    <div class="p-3 rounded" style="background:#f0faf5;">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Total</span>
+                                            <span id="totalDisplayCash">Rp 0</span>
+                                        </div>
+
+                                        <div class="d-flex justify-content-between mt-2 font-weight-bold text-success">
+                                            <span>Kembalian</span>
+                                            <span id="kembalianDisplay">Rp 0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TRANSFER -->
+                                <div id="formTransfer" style="display:none;">
+                                    <div class="alert alert-info">Pembayaran via transfer</div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RINGKASAN -->
+                    <div class="col-md-6">
+                        <div class="card shadow-sm border-left-primary">
+                            <div class="card-header bg-primary text-white py-2">
+                                Ringkasan
+                            </div>
+
+                            <div class="card-body text-right">
+                                <div id="totalRingkasan"
+                                    style="font-size:28px; font-weight:bold; color:#1cc88a;">
+                                    Rp 0,-
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- BUTTON -->
+                <div class="mt-3 text-right">
+                    <button type="button" class="btn btn-primary" id="btnSimpan">
+                        Simpan
+                    </button>
+                    <button type="button" class="btn btn-warning" id="btnReset">
+                        Reset
+                    </button>
                 </div>
             </div>
         </div>
+    </div>
 
     </div>
 </div>
-<!-- End Page Content -->
+
+
 
 
 <!-- ===================================================================================================================================================== -->
 
-
-    <!-- Footer -->
-    <footer class="sticky-footer bg-white">
-        <div class="container my-auto">
-            <div class="copyright text-center my-auto">
-                <span>Copyright &copy; Adhi Rekso 2026</span>
-            </div>
+<!-- Footer -->
+<footer class="sticky-footer bg-white">
+    <div class="container my-auto">
+        <div class="copyright text-center my-auto">
+            <span>Copyright &copy; Chaerunnisa Salsabila 2026</span>
         </div>
-    </footer>
-    <!-- End of Footer -->
+    </div>
+</footer>
+<!-- End of Footer -->
 
 </div>
 <!-- End of Content Wrapper -->
 
+</div>
+<!-- End of Page Wrapper -->
 
-    </div>
-    <!-- End of Page Wrapper -->
+<!-- Scroll to Top Button-->
+<a class="scroll-to-top rounded" href="#page-top">
+    <i class="fas fa-angle-up"></i>
+</a>
 
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
-    </a>
-
- <!-- Logout Modal-->
-<div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel"
-    aria-hidden="true">
+<!-- Logout Modal-->
+<div class="modal fade" id="logoutModal" tabindex="-1" role="dialog">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title" id="logoutModalLabel">Keluar dari Aplikasi?</h5>
-                <button class="close" type="button" data-dismiss="modal" aria-label="Tutup">
-                    <span aria-hidden="true">×</span>
+                <h5 class="modal-title">Keluar dari Aplikasi?</h5>
+                <button class="close" type="button" data-dismiss="modal">
+                    <span>×</span>
                 </button>
             </div>
 
             <div class="modal-body">
-                Pilih "Logout" di bawah ini jika Anda yakin ingin mengakhiri sesi saat ini.
+                Pilih "Logout" jika ingin keluar.
             </div>
 
             <div class="modal-footer">
-                <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">Batal</button>
-                <a class="btn btn-primary equal-btn" href="login.html">Logout</a>
+                <button class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                <a class="btn btn-primary" href="/">Logout</a>
             </div>
 
         </div>
     </div>
 </div>
+<!-- ================= JS WAJIB ================= -->
 
-    <!-- Bootstrap core JavaScript -->
-    <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
-    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<!-- jQuery (HARUS PALING ATAS) -->
+<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
 
-    <!-- Core plugin JavaScript -->
-    <script src="{{ asset('vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+<!-- Bootstrap -->
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
-    <!-- Custom scripts for all pages -->
-    <script src="{{ asset('js/sb-admin-2.min.js') }}"></script>
+<!-- Plugin -->
+<script src="{{ asset('vendor/jquery-easing/jquery.easing.min.js') }}"></script>
 
-    <!-- Page level plugins -->
-    <script src="{{ asset('vendor/chart.js/Chart.min.js') }}"></script>
+<!-- Chart (opsional) -->
+<script src="{{ asset('vendor/chart.js/Chart.min.js') }}"></script>
 
-    <!-- Page level custom scripts -->
-    <script src="{{ asset('js/demo/chart-area-demo.js') }}"></script>
-    <script src="{{ asset('js/demo/chart-pie-demo.js') }}"></script>
+<!-- Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-    <!-- Tambahan: pastikan jQuery & Bootstrap collapse aktif -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Aktifkan semua dropdown collapse jika belum
-            $('.collapse').collapse({
-                toggle: false
-            });
+<!-- ================= INIT ================= -->
+<script>
+$(document).ready(function () {
 
-            // Tambahan: pastikan klik sidebar bekerja
-            $('[data-toggle="collapse"]').on('click', function (e) {
-                e.preventDefault();
-                var target = $(this).attr('data-target');
-                $(target).collapse('toggle');
-            });
-        });
-    </script>
+    // INIT SELECT2
+    $('#kode_produk').select2({
+        placeholder: "Cari produk...",
+        allowClear: true,
+        width: '100%'
+    });
 
-    <script src="{{ asset('js/superadmin/penjualan.js') }}"></script>
+    // EVENT PRODUK
+    $('#kode_produk').on('change', function () {
 
+        let selected = $(this).find(':selected');
 
+        // BELUM PILIH PRODUK
+        if (!selected.val()) {
+            $('#infoStok').html('');
+            $("#jumlah").attr("max", 1);
+            return;
+        }
+
+        // AMBIL DATA
+        let stok = parseInt(selected.attr('data-stok')) || 0;
+        let stokMinimum = parseInt(selected.attr('data-stokminimum')) || 0;
+
+        console.log("STOK:", stok);
+        console.log("STOK MINIMUM:", stokMinimum);
+
+        // SET MAX
+        $("#jumlah").attr("max", stok || 1);
+
+        let info = '';
+
+        // STOK HABIS
+        if (stok <= 0) {
+
+            info = `
+                <span class="text-danger font-weight-bold">
+                    Stok habis
+                </span>
+            `;
+
+        }
+
+        // STOK MENIPIS
+        else if (stok <= stokMinimum) {
+
+                        info = `
+    <span style="color:#6c757d; font-weight:600;">
+        ⚠ Stok menipis - sisa stok ${stok}
+    </span>
+            `;
+
+        }
+
+        // STOK AMAN
+        else {
+
+            info = `
+                <span style="color:#6c757d;">
+                    Stok tersedia: ${stok}
+                </span>
+            `;
+
+        }
+
+        $('#infoStok').html(info);
+
+    });
+
+    // Sidebar fix
+    $('.collapse').collapse({ toggle: false });
+
+    $('[data-toggle="collapse"]').on('click', function (e) {
+        e.preventDefault();
+        let target = $(this).data('target');
+        $(target).collapse('toggle');
+    });
+
+});
+</script>
+
+<script>
+    const BASE_URL = "{{ url('/') }}";
+    const ROLE_PREFIX = "{{ auth()->user()->role === 'Super Admin' ? 'superadmin' : 'admin' }}";
+</script>
+
+<!-- JS Penjualan -->
+<script src="{{ asset('js/superadmin/penjualan.js') }}"></script>
 
 </body>
 </html>
-

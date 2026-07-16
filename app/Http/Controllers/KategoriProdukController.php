@@ -10,7 +10,7 @@ class KategoriProdukController extends Controller
     // Tampilkan halaman index + tabel kategori
     public function index()
     {
-        $kategoriproduk = KategoriProduk::all(); // Ambil semua kategori
+        $kategoriproduk = KategoriProduk::orderBy('nama_kategori', 'asc')->get(); // Ambil semua kategori
         return view('superadmin.kategoriproduk.index', compact('kategoriproduk'));
     }
 
@@ -33,7 +33,7 @@ class KategoriProdukController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nama_kategori' => 'required|max:100',
+            'nama_kategori' => 'required|max:100|unique:kategori_produk,nama_kategori,' . $id . ',id_kategori',
         ]);
 
         $kategori = KategoriProduk::findOrFail($id);
@@ -42,7 +42,7 @@ class KategoriProdukController extends Controller
         ]);
 
         return redirect()->route('superadmin.kategoriproduk.index')
-                         ->with('success', 'Kategori berhasil diperbarui!');
+                        ->with('success', 'Kategori berhasil diperbarui!');
     }
 
     // Hapus kategori

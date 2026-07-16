@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Users extends Authenticatable
+{
+    use HasFactory, SoftDeletes, Notifiable;
+
+    protected $table = 'users';
+    protected $primaryKey = 'id_user';
+
+    public $timestamps = true;
+
+    protected $fillable = [
+        'username',
+        'password',
+        'email',
+        'nama_lengkap',
+        'role',
+        'id_cabang',
+    ];
+
+    protected $hidden = [
+        'password',
+    ];
+
+    protected $dates = [
+        'created_at',
+        'deleted_at',
+    ];
+
+    public function cabang()
+    {
+        return $this->belongsTo(Cabang::class, 'id_cabang');
+    }
+}

@@ -6,6 +6,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="">
     <meta name="author" content="">
 
@@ -31,11 +32,12 @@
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+<!-- Sidebar - Brand -->
+<a class="sidebar-brand d-flex align-items-center justify-content-center"
+   href="{{ url('/superadmin/dashboard') }}">
 
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
-            </a>
+    <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
+</a>
 
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
@@ -87,6 +89,15 @@
                 </a>
             </li>
 
+
+            <!-- Nav Item - Data Cabang -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
+                    <i class="fas fa-building"></i>
+                    <span>Data Cabang</span>
+                </a>
+            </li>
+            
             <!-- Divider -->
             <hr class="sidebar-divider">
 
@@ -122,7 +133,7 @@
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Kelola Penjualan:</h6>
                         <a class="collapse-item" href="{{ url('/superadmin/penjualan/create') }}">Catat Transaksi</a>
-                        <a class="collapse-item active" href="{{ url('/superadmin/penjualan') }}">Daftar Transaksi</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/penjualan') }}">Daftar Transaksi</a>
                     </div>
                 </div>
             </li>
@@ -150,22 +161,23 @@
                     <i class="fas fa-file-alt"></i>
                     <span>Laporan Transaksi</span>
                 </a>
-                <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
+                   <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
                     </div>
                 </div>
             </li>
 
             <!-- Nav Item - Laporan Laba & Rugi -->
             <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan-labarugi') }}">
+                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
                     <i class="fas fa-chart-line"></i>
                     <span>Laporan Laba & Rugi</span>
                 </a>
             </li>
+
 
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">
@@ -233,113 +245,194 @@
             <ul class="navbar-nav ml-auto">
 
                 <!-- Nav Item - Alerts -->
-                <li class="nav-item dropdown no-arrow mx-1">
-                    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fas fa-bell fa-fw"></i>
-                        <span class="badge badge-danger badge-counter">3+</span>
-                    </a>
-                    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="alertsDropdown">
-                        <h6 class="dropdown-header">Alerts Center</h6>
-                        <a class="dropdown-item d-flex align-items-center" href="#">
-                            <div class="mr-3">
-                                <div class="icon-circle bg-primary">
-                                    <i class="fas fa-file-alt text-white"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="small text-gray-500">December 12, 2019</div>
-                                <span class="font-weight-bold">A new monthly report is ready to download!</span>
-                            </div>
-                        </a>
-                    </div>
-                </li>
+<li class="nav-item dropdown no-arrow mx-1">
 
-                <div class="topbar-divider d-none d-sm-block"></div>
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="alertsDropdown"
+       role="button"
+       data-toggle="dropdown"
+       aria-haspopup="true"
+       aria-expanded="false">
+
+        <i class="fas fa-bell fa-fw"></i>
+
+        @if(isset($unreadCount) && $unreadCount > 0)
+
+            <span class="badge badge-danger badge-counter">
+                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+            </span>
+
+        @endif
+
+    </a>
+
+    <!-- DROPDOWN -->
+    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+         aria-labelledby="alertsDropdown">
+
+        <h6 class="dropdown-header">
+            Notifikasi
+        </h6>
+
+        @forelse($notifikasi ?? [] as $notif)
+
+            <a class="dropdown-item d-flex align-items-center
+                {{ $notif->status == 'unread' ? 'bg-light' : '' }}"
+               href="{{ route('notifikasi.read', $notif->id_notifikasi) }}">
+
+                <div class="mr-3">
+
+                    <div class="icon-circle
+                        {{ $notif->status == 'unread' ? 'bg-primary' : 'bg-secondary' }}">
+
+                        <i class="fas fa-bell text-white"></i>
+
+                    </div>
+
+                </div>
+
+                <div class="w-100">
+
+                    <div class="small text-gray-500">
+
+                        {{ \Carbon\Carbon::parse($notif->created_at)->format('d M Y H:i') }}
+
+                    </div>
+
+                    <span class="{{ $notif->status == 'unread' ? 'font-weight-bold text-dark' : 'text-gray-700' }}">
+
+                        {{ $notif->pesan }}
+
+                    </span>
+
+                </div>
+
+            </a>
+
+        @empty
+
+            <a class="dropdown-item text-center small text-gray-500">
+                Tidak ada notifikasi
+            </a>
+
+        @endforelse
+
+        <!-- LIHAT SEMUA -->
+        <a class="dropdown-item text-center small text-primary"
+           href="{{ route('notifikasi.index') }}">
+
+            Tampilkan Semua Notifikasi
+
+        </a>
+
+    </div>
+
+</li>
+
+<div class="topbar-divider d-none d-sm-block"></div>
+
+
 
                 <!-- Nav Item - User Information -->
-                <li class="nav-item dropdown no-arrow">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                        <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
-                        </a>
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
-                        </a>
-                    </div>
-                </li>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                {{-- <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Settings
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Activity Log
+                                </a> --}}
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
             </ul>
         </nav>
         <!-- End of Topbar -->
 
 
 <!-- ===================================================================================================================================================== -->
-
 <!-- Begin Page Content -->
 <div class="container-fluid">
 
-    <!-- Page Heading -->
-    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Daftar Pengeluaran</h1>
+    <!-- PAGE HEADER -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">
+            Daftar Pengeluaran
+        </h1>
 
-        <!-- Tombol Tambah Pengeluaran -->
         <a href="{{ route('superadmin.pengeluaran.create') }}"
            class="btn btn-primary btn-sm shadow-sm">
             <i class="fas fa-plus mr-1"></i> Tambah Pengeluaran
         </a>
     </div>
 
-    <!-- Filter Header -->
-    <div class="card shadow mb-4 card-header-transaksi">
+    <!-- FILTER -->
+    <div class="card shadow mb-4">
         <div class="card-body">
+
             <form method="GET" action="{{ route('superadmin.pengeluaran.index') }}">
                 <div class="form-row align-items-end">
 
-                    <!-- Filter Tanggal -->
-                    <div class="form-group col-auto mr-3">
-                        <label for="filter_tanggal">Tanggal</label>
-                        <input type="date"
-                            class="form-control"
-                            name="tgl"
-                            id="filter_tanggal"
-                            style="width:250px;"
-                            value="{{ request('tgl') }}">
+                    <!-- TANGGAL -->
+                    <div class="form-group col-md-3">
+                        <label>Tanggal</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </span>
+                            </div>
+                            <input type="date"
+                                   name="tgl"
+                                   class="form-control"
+                                   value="{{ request('tgl') }}">
+                        </div>
                     </div>
 
-                    <!-- Tombol Filter -->
-                    <div class="form-group col-auto">
-                        <button type="submit" class="btn btn-primary">
+                    <!-- BUTTON -->
+                    <div class="form-group col-md-2">
+                        <label>&nbsp;</label>
+                        <button type="submit" class="btn btn-primary btn-block">
                             <i class="fas fa-filter mr-1"></i> Filter
                         </button>
                     </div>
 
                 </div>
             </form>
+
         </div>
     </div>
 
-
-    <!-- Tabel Pengeluaran -->
+    <!-- TABLE -->
     <div class="card shadow mb-4">
 
+        <!-- HEADER TABLE -->
         <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="m-0 font-weight-bold text-primary">Daftar Pengeluaran</h6>
+            <h6 class="m-0 font-weight-bold text-primary">
+                Data Pengeluaran
+            </h6>
 
-            <!-- Show Entries -->
             <div class="form-inline">
                 <label class="mr-2">Show</label>
-                <select class="form-control form-control-sm mr-2" id="showEntries">
+                <select class="form-control form-control-sm mr-2">
                     <option>5</option>
                     <option>10</option>
                     <option>15</option>
@@ -348,76 +441,119 @@
             </div>
         </div>
 
+        <!-- BODY TABLE -->
         <div class="card-body">
 
-            <!-- Table -->
             <div class="table-responsive">
-                <table class="table table-bordered text-left" width="100%" cellspacing="0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>No</th>
-                            <th>Tanggal</th>
-                            <th>Kategori</th>
-                            <th>Keterangan</th>
-                            <th>Nominal (Rp)</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+                <table class="table table-bordered align-middle">
 
-                    <tbody>
-                    @php $no = 1; @endphp
-                    @foreach($pengeluaran as $row)
-                        <tr>
-                            <td>{{ $no++ }}</td>
-                            <td>{{ $row->tgl_pengeluaran }}</td>
-                            <td>{{ $row->kategori }}</td>
-                            <td>{{ $row->keterangan }}</td>
-                            <td>Rp {{ number_format($row->nominal, 0, ',', '.') }}</td>
-                            <td>
-                        <!-- Tombol Edit -->
-                        <button class="btn btn-warning btn-sm p-1" title="Edit">
-                            <i class="fas fa-edit"></i>
+                    <thead class="thead-light">
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+
+                        {{-- CABANG HANYA SUPER ADMIN --}}
+                        @if(auth()->user()->role === 'Super Admin')
+                            <th>Cabang</th>
+                        @endif
+
+                        <th>Nominal</th>
+                        <th class="text-left">Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                @forelse($pengeluaran as $index => $row)
+                <tr>
+
+                    <td>{{ $pengeluaran->firstItem() + $index }}</td>
+
+                    <td>{{ $row->tgl_pengeluaran }}</td>
+
+                    <td>
+                        <span class="badge badge-secondary">
+                            {{ $row->kategori }}
+                        </span>
+                    </td>
+
+                    {{-- CABANG ONLY SUPER ADMIN --}}
+                    @if(auth()->user()->role === 'Super Admin')
+                        <td>
+                            <span class="badge badge-info">
+                                {{ $row->cabang->nama_cabang ?? '-' }}
+                            </span>
+                        </td>
+                    @endif
+
+                    <td class="font-weight-bold text-success">
+                        Rp {{ number_format($row->nominal, 0, ',', '.') }}
+                    </td>
+
+                    <td class="text-left">
+
+                    
+                        {{-- <button type="button" class="btn btn-sm p-1 btn-Detail"
+                                    style="background-color:#558049; color:#fff; border:none;"
+                                    title="Detail">
+                                    <i class="fas fa-eye"></i>
+                        </button> --}}
+                         <button class="btn btn-sm btn-info p-1 btn-detail"
+                            data-tgl="{{ $row->tgl_pengeluaran }}"
+                            data-kategori="{{ $row->kategori }}"
+                            data-keterangan="{{ $row->keterangan }}"
+                            data-nominal="{{ $row->nominal }}"
+                            data-user="{{ $row->user->nama ?? '-' }}"
+                            data-cabang="{{ $row->cabang->nama_cabang ?? '-' }}"
+                            style="background-color:#558049; color:#fff; border:none;"
+                            title="Detail">
+                            <i class="fas fa-eye"></i>
                         </button>
 
-                        <!-- Tombol Hapus -->
-                        <form action="{{ route('superadmin.pengeluaran.destroy', $row->id_pengeluaran) }}"
+                        <a href="{{ route('superadmin.pengeluaran.edit', $row->id_pengeluaran) }}"
+                        class="btn btn-sm btn-warning p-1"
+                        title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+
+                        {{-- <form action="{{ route('superadmin.pengeluaran.destroy', $row->id_pengeluaran) }}"
                             method="POST"
-                            style="display:inline;">
+                            class="d-inline">
                             @csrf
                             @method('DELETE')
 
-                            <button class="btn btn-danger btn-sm p-1"
-                                    title="Delete"
-                                    onclick="return confirm('Yakin ingin menghapus data ini?')">
+                            <button class="btn btn-sm btn-danger p-1"
+                                    onclick="return confirm('Hapus data ini?')"
+                                    title="Delete">
                                 <i class="fas fa-trash"></i>
                             </button>
-                        </form>
+                        </form> --}}
+
                     </td>
 
-                        </tr>
-                    @endforeach
-                    </tbody>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        Tidak ada data pengeluaran
+                    </td>
+                </tr>
+                @endforelse
+                </tbody>
+
                 </table>
             </div>
 
-            <!-- Pagination -->
-            <div class="d-flex justify-content-between align-items-center mt-3">
+            <!-- PAGINATION -->
+            <div class="d-flex justify-content-between mt-3">
 
                 <div>
-                    Showing 1 to 5 of 20 entries
+                    Showing {{ $pengeluaran->firstItem() ?? 0 }}
+                    to {{ $pengeluaran->lastItem() ?? 0 }}
+                    of {{ $pengeluaran->total() ?? 0 }} entries
                 </div>
 
-                <nav>
-                    <ul class="pagination mb-0">
-                        <li class="page-item"><a class="page-link" href="#">Previous</a></li>
-                        <li class="page-item"><a class="page-link" href="#">1</a></li>
-                        <li class="page-item"><a class="page-link" href="#">2</a></li>
-                        <li class="page-item"><a class="page-link" href="#">3</a></li>
-                        <li class="page-item"><a class="page-link" href="#">4</a></li>
-                        <li class="page-item"><a class="page-link" href="#">5</a></li>
-                        <li class="page-item"><a class="page-link" href="#">Next</a></li>
-                    </ul>
-                </nav>
+                {{ $pengeluaran->links('pagination::bootstrap-4') }}
 
             </div>
 
@@ -425,7 +561,83 @@
     </div>
 
 </div>
-<!-- End of Page Content -->
+<!-- End Page Content -->
+
+
+
+<!-- ========================= -->
+<!-- MODAL DETAIL PENGELUARAN -->
+<!-- ========================= -->
+<div class="modal fade" id="modalDetailPengeluaran" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <div class="modal-header bg-gradient-primary text-white">
+    <h5 class="modal-title">
+        <i class="fas fa-receipt mr-2"></i>
+        Detail Pengeluaran
+    </h5>
+
+    <button type="button"
+            class="close text-white"
+            data-dismiss="modal">
+        <span>&times;</span>
+    </button>
+</div>
+
+<div class="modal-body">
+
+    <div class="modal-body">
+
+    <table class="table table-borderless detail-table">
+
+        <tr>
+            <th>Tanggal</th>
+            <td id="d_tgl"></td>
+        </tr>
+
+        <tr>
+            <th>Kategori</th>
+            <td id="d_kategori"></td>
+        </tr>
+
+        <tr>
+            <th>Keterangan</th>
+            <td id="d_keterangan"></td>
+        </tr>
+
+        <tr class="row-nominal">
+            <th>Nominal</th>
+            <td id="d_nominal" class="nominal-value"></td>
+        </tr>
+
+        <tr>
+            <th>User</th>
+            <td id="d_user"></td>
+        </tr>
+
+        <tr>
+            <th>Cabang</th>
+            <td id="d_cabang"></td>
+        </tr>
+
+    </table>
+
+</div>
+
+
+        </table>
+    </div>
+
+</div>
+
+
+
+        </div>
+    </div>
+</div>
+
+
 
 
 
@@ -436,7 +648,7 @@
     <footer class="sticky-footer bg-white">
         <div class="container my-auto">
             <div class="copyright text-center my-auto">
-                <span>Copyright &copy; Adhi Rekso 2026</span>
+                <span>Copyright &copy; Chaerunnisa Salsabila 2026</span>
             </div>
         </div>
     </footer>
@@ -472,9 +684,13 @@
             </div>
 
             <div class="modal-footer">
-                <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">Batal</button>
-                <a class="btn btn-primary equal-btn" href="login.html">Logout</a>
-            </div>
+                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">
+                        Batal
+                    </button>
+                    <a class="btn btn-primary equal-btn" href="/">
+                        Logout
+                    </a>
+                </div>
 
         </div>
     </div>
@@ -530,7 +746,21 @@
         });
     });
     </script>
-    <script src="{{ asset('js/superadmin/pembelian.js') }}"></script>
+    <script>
+$(document).on("click", ".btn-detail", function () {
+
+    $("#d_tgl").text($(this).data("tgl"));
+    $("#d_kategori").text($(this).data("kategori"));
+    $("#d_keterangan").text($(this).data("keterangan"));
+    $("#d_user").text($(this).data("user"));
+    $("#d_cabang").text($(this).data("cabang"));
+
+    let nominal = $(this).data("nominal") || 0;
+    $("#d_nominal").text("Rp " + Number(nominal).toLocaleString("id-ID"));
+
+    $("#modalDetailPengeluaran").modal("show");
+});
+</script>
 
 
 

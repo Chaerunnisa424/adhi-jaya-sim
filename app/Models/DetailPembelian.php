@@ -7,21 +7,25 @@ use Illuminate\Database\Eloquent\Model;
 class DetailPembelian extends Model
 {
     protected $table = 'detail_pembelian';
-    protected $primaryKey = 'id_detail';
-    public $timestamps = true; // karena ada created_at dan updated_at
+    protected $primaryKey = 'id_detail_pembelian';
 
     protected $fillable = [
         'id_pembelian',
         'id_produk',
-        'kode_produk',
         'jumlah',
         'harga_beli',
         'subtotal'
     ];
 
+    // Relasi ke Pembelian
     public function pembelian()
     {
-        return $this->belongsTo(Pembelian::class, 'id_pembelian');
+        return $this->belongsTo(Pembelian::class, 'id_pembelian', 'id_pembelian');
+    }
+
+    // Relasi ke Produk
+    public function produk()
+    {
+        return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
     }
 }
-

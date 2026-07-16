@@ -31,11 +31,12 @@
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+ <!-- Sidebar - Brand -->
+<a class="sidebar-brand d-flex align-items-center justify-content-center"
+   href="{{ url('/superadmin/dashboard') }}">
 
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
-            </a>
+    <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
+</a>
 
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
@@ -56,7 +57,7 @@
             </div>
 
             <!-- Nav Item - Kategori -->
-            <li class="nav-item active">
+            <li class="nav-item">
                 <a class="nav-link" href="{{ url('/superadmin/kategoriproduk') }}">
                     <i class="fas fa-tags"></i>
                     <span>Kategori Produk</span>
@@ -86,6 +87,15 @@
                     <span>Data User</span>
                 </a>
             </li>
+
+            <!-- Nav Item - Data Cabang -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
+                    <i class="fas fa-building"></i>
+                    <span>Data Cabang</span>
+                </a>
+            </li>
+            
 
             <!-- Divider -->
             <hr class="sidebar-divider">
@@ -152,16 +162,16 @@
                 </a>
                 <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
                     </div>
                 </div>
             </li>
 
             <!-- Nav Item - Laporan Laba & Rugi -->
             <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan-labarugi') }}">
+                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
                     <i class="fas fa-chart-line"></i>
                     <span>Laporan Laba & Rugi</span>
                 </a>
@@ -184,7 +194,7 @@
             </li>
 
             <!-- Nav Item - Prediksi Permintaan Produk -->
-            <li class="nav-item">
+            <li class="nav-item active">
                 <a class="nav-link" href="{{ url('/superadmin/analisis-permintaan') }}">
                     <i class="fas fa-chart-bar"></i>
                     <span>Prediksi Permintaan Produk</span>
@@ -258,340 +268,692 @@
                 <div class="topbar-divider d-none d-sm-block"></div>
 
                 <!-- Nav Item - User Information -->
-                <li class="nav-item dropdown no-arrow">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                        <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
-                        </a>
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
-                        </a>
-                    </div>
-                </li>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                {{-- <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Settings
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Activity Log
+                                </a> --}}
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
             </ul>
         </nav>
         <!-- End of Topbar -->
 
 
+
 <!-- ===================================================================================================================================================== -->
+
+
+
+
 
 <!-- Begin Page Content -->
 <div class="container-fluid">
 
-    <!-- Page Heading + Export -->
+    <!-- HEADER -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Prediksi Permintaan Produk</h1>
 
-        <div class="dropdown">
-            <button class="btn btn-primary btn-sm dropdown-toggle" data-toggle="dropdown">
-                <i class="fas fa-file-export mr-1"></i> Export
+        <div>
+
+            <h1 class="h3 mb-1 text-gray-800 font-weight-bold">
+                Prediksi Permintaan Produk
+            </h1>
+
+            <p class="mb-0 text-gray-600">
+                Prediksi permintaan mingguan berdasarkan kategori produk dan musim.
+            </p>
+
+        </div>
+
+    </div>
+
+    @php
+
+        $bulanSekarang = date('n');
+
+        $namaBulan = [
+            1 => 'Januari',
+            2 => 'Februari',
+            3 => 'Maret',
+            4 => 'April',
+            5 => 'Mei',
+            6 => 'Juni',
+            7 => 'Juli',
+            8 => 'Agustus',
+            9 => 'September',
+            10 => 'Oktober',
+            11 => 'November',
+            12 => 'Desember'
+        ];
+
+    @endphp
+
+    <!-- ALERT -->
+    @if(session('success'))
+
+        <div class="alert alert-success alert-dismissible fade show">
+
+            {{ session('success') }}
+
+            <button type="button"
+                    class="close"
+                    data-dismiss="alert">
+
+                <span>&times;</span>
+
             </button>
-            <div class="dropdown-menu dropdown-menu-right shadow">
-                <a class="dropdown-item" href="#"><i class="fas fa-file-pdf mr-2 text-danger"></i>Export PDF</a>
-                <a class="dropdown-item" href="#"><i class="fas fa-file-excel mr-2 text-success"></i>Export Excel</a>
-            </div>
+
         </div>
-    </div>
 
-    <!-- FILTER PREDIKSI -->
-    <div class="card shadow mb-4 card-header-transaksi">
-        <div class="card-body">
+    @endif
 
-            <h5 class="font-weight-bold mb-3 text-primary">
-                <i class="fas fa-filter mr-1"></i> Filter Prediksi
-            </h5>
+    @if(session('error'))
 
-            <form id="filterPrediksiForm">
+        <div class="alert alert-danger alert-dismissible fade show">
 
-                <div class="form-row d-flex align-items-end">
+            {{ session('error') }}
 
-                    <!-- Bulan -->
-                    <div class="form-group col-md-2">
-                        <label for="bulan">Bulan</label>
-                        <select class="form-control" id="bulan">
-                            <option value="">Pilih Bulan</option>
-                            <option>Januari</option>
-                            <option>Februari</option>
-                            <option>Maret</option>
-                            <option>April</option>
-                            <option>Mei</option>
-                            <option>Juni</option>
-                            <option>Juli</option>
-                            <option>Agustus</option>
-                            <option>September</option>
-                            <option>Oktober</option>
-                            <option>November</option>
-                            <option>Desember</option>
-                        </select>
-                    </div>
+            <button type="button"
+                    class="close"
+                    data-dismiss="alert">
 
-                    <!-- Tahun -->
-                    <div class="form-group col-md-2">
-                        <label for="tahun">Tahun</label>
-                        <select class="form-control" id="tahun">
-                            <option value="">Pilih Tahun</option>
-                            <option>2024</option>
-                            <option>2025</option>
-                            <option>2026</option>
-                        </select>
-                    </div>
+                <span>&times;</span>
 
-                    <!-- Musim Tanam -->
-                    <div class="form-group col-md-2">
-                        <label for="musim_tanam">Musim Tanam (MT)</label>
-                        <select class="form-control" id="musim_tanam">
-                            <option value="">Pilih MT</option>
-                            <option>MT 1</option>
-                            <option>MT 2</option>
-                            <option>MT 3</option>
-                        </select>
-                    </div>
+            </button>
 
-                    <!-- Produk -->
-                    <div class="form-group col-md-4">
-                        <label for="produk">Produk</label>
-                        <select id="produk" class="form-control select2">
-                            <option value="">Semua Produk</option>
-                            <option>Pupuk A</option>
-                            <option>Pupuk B</option>
-                            <option>Pestisida C</option>
-                            <option>Benih D</option>
-                        </select>
-                    </div>
+        </div>
 
-                    <!-- Button Prediksi -->
-                    <div class="form-group col-md-2">
-                        <button class="btn btn-primary btn-block">
-                            <i class="fas fa-chart-line mr-1"></i> Prediksi
-                        </button>
-                    </div>
+    @endif
+
+
+    <!-- FILTER -->
+<div class="card shadow mb-4 border-0 card-header-transaksi">
+
+    <div class="card-body">
+
+        <h5 class="font-weight-bold text-primary mb-4">
+
+            <i class="fas fa-filter mr-1"></i>
+            Filter Prediksi
+
+        </h5>
+
+        <form id="filterPrediksiForm">
+
+            @csrf
+
+            <div class="form-row align-items-start">
+
+                <!-- BULAN -->
+                <div class="form-group col-md-3">
+
+                    <label class="font-weight-bold">
+                        Bulan Prediksi
+                    </label>
+
+                    <select name="bulan"
+                            id="bulan"
+                            class="form-control shadow-sm"
+                            required>
+
+                        <option value="">
+                            -- Pilih Bulan --
+                        </option>
+
+                        @foreach($namaBulan as $angka => $nama)
+
+                            <option value="{{ $angka }}"
+                                {{ $angka < $bulanSekarang ? 'disabled' : '' }}>
+
+                                {{ $nama }}
+
+                            </option>
+
+                        @endforeach
+
+                    </select>
 
                 </div>
 
-            </form>
+                <!-- MINGGU -->
+                <div class="form-group col-md-2">
 
-        </div>
-    </div>
+                    <label class="font-weight-bold">
+                        Minggu
+                    </label>
 
-    <!-- TABEL HASIL PREDIKSI -->
-    <div class="card shadow mb-4 mt-4">
-        <div class="card-header py-3 d-flex justify-content-between align-items-center">
-            <h6 class="font-weight-bold m-0" style="color:#609966;">Hasil Prediksi Permintaan</h6>
+                    <select name="minggu"
+                            class="form-control shadow-sm"
+                            required>
 
-            <!-- Show entries -->
-            <div class="d-flex align-items-center">
-                <span class="mr-2 text-gray-600">Show</span>
-                <select class="custom-select custom-select-sm w-auto" id="showEntries">
-                    <option value="10">10</option>
-                    <option value="25">25</option>
-                    <option value="50">50</option>
-                    <option value="100">100</option>
-                </select>
-                <span class="ml-2 text-gray-600">entries</span>
-            </div>
-        </div>
+                        <option value="">
+                            -- Pilih --
+                        </option>
 
-        <div class="card-body">
-            <table class="table table-bordered table-hover">
-                <thead class="thead-light">
-                    <tr>
-                        <th>No</th>
-                        <th>Nama Produk</th>
-                        <th>Periode Prediksi</th>
-                        <th>Musim Tanam</th>
-                        <th>Prediksi Permintaan</th>
-                        <th>MAPE (%)</th>
-                        <th>Tanggal</th>
-                    </tr>
-                </thead>
+                        <option value="1">
+                            Minggu 1
+                        </option>
 
-                <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>Pupuk A</td>
-                        <td>Februari 2025</td>
-                        <td>MT 1</td>
-                        <td>1.240 Unit</td>
-                        <td>6.4%</td>
-                        <td>20/01/2025</td>
-                    </tr>
+                        <option value="2">
+                            Minggu 2
+                        </option>
 
-                    <tr>
-                        <td>2</td>
-                        <td>Pestisida C</td>
-                        <td>Februari 2025</td>
-                        <td>MT 1</td>
-                        <td>830 Unit</td>
-                        <td>5.1%</td>
-                        <td>20/01/2025</td>
-                    </tr>
-                </tbody>
+                        <option value="3">
+                            Minggu 3
+                        </option>
 
-            </table>
-        </div>
-    </div>
+                        <option value="4">
+                            Minggu 4
+                        </option>
 
-</div>
-<!-- End Page Content -->
+                    </select>
 
+                </div>
 
-<!-- ===================================================================================================================================================== -->
+                <!-- MUSIM -->
+                <div class="form-group col-md-2">
 
+                    <label class="font-weight-bold">
+                        Musim
+                    </label>
 
-    <!-- Footer -->
-    <footer class="sticky-footer bg-white">
-        <div class="container my-auto">
-            <div class="copyright text-center my-auto">
-                <span>Copyright &copy; Adhi Rekso 2026</span>
-            </div>
-        </div>
-    </footer>
-    <!-- End of Footer -->
+                    <select name="musim"
+                            id="musim"
+                            class="form-control shadow-sm"
+                            required>
 
-</div>
-<!-- End of Content Wrapper -->
+                        <option value="Hujan">
+                            Musim Hujan
+                        </option>
 
+                        <option value="Kemarau">
+                            Musim Kemarau
+                        </option>
 
-    </div>
-    <!-- End of Page Wrapper -->
+                    </select>
 
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
-    </a>
+                    <small class="text-muted d-block mt-1">
 
-    <!-- Logout Modal-->
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="logoutModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
+                        Bisa diubah manual
 
-                <div class="modal-header">
-                    <h5 class="modal-title" id="logoutModalLabel">Keluar dari Aplikasi?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Tutup">
-                        <span aria-hidden="true">×</span>
+                    </small>
+
+                </div>
+
+                <!-- KATEGORI -->
+                <div class="form-group col-md-3">
+
+                    <label class="font-weight-bold">
+                        Kategori Produk
+                    </label>
+
+                    <select name="kategori"
+                            class="form-control select2 shadow-sm"
+                            required>
+
+                        <option value="">
+                            -- Pilih Kategori --
+                        </option>
+
+                        @forelse($kategoriList as $k)
+
+                            <option value="{{ $k->id_kategori }}">
+
+                                {{ $k->nama_kategori }}
+
+                            </option>
+
+                        @empty
+
+                            <option disabled>
+                                Tidak ada kategori
+                            </option>
+
+                        @endforelse
+
+                    </select>
+
+                </div>
+
+                <!-- BUTTON -->
+                <div class="form-group col-md-2">
+
+                    <label class="text-white d-block">
+                        .
+                    </label>
+
+                    <button type="submit"
+                            id="btnPrediksi"
+                            class="btn btn-primary btn-block shadow-sm">
+
+                        <i class="fas fa-chart-line mr-1"></i>
+                        Prediksi
+
                     </button>
-                </div>
 
-                <div class="modal-body">
-                    Pilih "Logout" di bawah ini jika Anda yakin ingin mengakhiri sesi saat ini.
-                </div>
-
-                <div class="modal-footer">
-                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">Batal</button>
-                    <a class="btn btn-primary equal-btn" href="login.html">Logout</a>
                 </div>
 
             </div>
-        </div>
+
+        </form>
+
     </div>
 
+</div>
 
-    <!-- Bootstrap core JavaScript -->
-    <script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
-    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
-    <!-- Core plugin JavaScript -->
-    <script src="{{ asset('vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+    <!-- HASIL -->
+    <div class="card shadow mb-4 border-0">
 
-    <!-- Custom scripts for all pages -->
-    <script src="{{ asset('js/sb-admin-2.min.js') }}"></script>
+        <div class="card-header py-3 bg-white border-0 d-flex justify-content-between align-items-center">
 
-    <!-- Page level plugins -->
-    <script src="{{ asset('vendor/chart.js/Chart.min.js') }}"></script>
+            <h6 class="m-0 font-weight-bold text-success">
 
-    <!-- Page level custom scripts -->
-    <script src="{{ asset('js/demo/chart-area-demo.js') }}"></script>
-    <script src="{{ asset('js/demo/chart-pie-demo.js') }}"></script>
+                <i class="fas fa-chart-bar mr-1"></i>
+                Hasil Prediksi Permintaan
 
-    <!-- Tambahan: pastikan jQuery & Bootstrap collapse aktif -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            // Aktifkan semua dropdown collapse jika belum
-            $('.collapse').collapse({
-                toggle: false
-            });
+            </h6>
+{{-- 
+            <div class="d-flex align-items-center">
 
-            // Tambahan: pastikan klik sidebar bekerja
-            $('[data-toggle="collapse"]').on('click', function (e) {
-                e.preventDefault();
-                var target = $(this).attr('data-target');
-                $(target).collapse('toggle');
-            });
-        });
-    </script>
-   <script>
+                <!-- RIWAYAT -->
+                <button class="btn btn-outline-secondary btn-sm mr-2"
+                        data-toggle="modal"
+                        data-target="#modalRiwayatModel">
+
+                    <i class="fas fa-history mr-1"></i>
+                    Riwayat Model
+
+                </button>
+
+                <!-- UPDATE MODEL -->
+                <form action="{{ route('superadmin.update.model') }}"
+                      method="POST"
+                      onsubmit="return confirm('Perbarui model AI menggunakan data terbaru?')">
+
+                    @csrf
+
+                    <button class="btn btn-primary btn-sm shadow-sm">
+
+                        <i class="fas fa-sync-alt mr-1"></i>
+                        Update Model
+
+                    </button>
+
+                </form>
+
+            </div> --}}
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="thead-light text-center">
+
+                        <tr>
+
+                            <th width="60">No</th>
+                            <th>Kategori</th>
+                            <th>Bulan</th>
+                            <th>Minggu</th>
+                            <th>Musim</th>
+                            <th>Prediksi</th>
+                            <th>Tanggal Prediksi</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @forelse($forecast as $i => $f)
+
+                            <tr>
+
+                                <td class="text-center">
+
+                                    {{ $i + 1 }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ $f->kategori->nama_kategori ?? '-' }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ $namaBulan[$f->bulan] ?? '-' }}
+
+                                </td>
+
+                                <td>
+
+                                    Minggu {{ $f->minggu }}
+
+                                </td>
+
+                                <td>
+
+                                    @if($f->musim == 'Hujan')
+
+                                        <span class="badge badge-info p-2">
+
+                                            Musim Hujan
+
+                                        </span>
+
+                                    @else
+
+                                        <span class="badge badge-warning text-white p-2">
+
+                                            Musim Kemarau
+
+                                        </span>
+
+                                    @endif
+
+                                </td>
+
+                                <td>
+
+                                    <span class="badge badge-success p-2">
+
+                                        {{ number_format($f->hasil_prediksi, 0) }}
+                                        Unit
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {{ date('d M Y H:i', strtotime($f->created_at)) }}
+
+                                </td>
+
+                            </tr>
+
+                        @empty
+
+                            <tr>
+
+                                <td colspan="7"
+                                    class="text-center text-muted py-4">
+
+                                    Belum ada hasil prediksi
+
+                                </td>
+
+                            </tr>
+
+                        @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MODAL RIWAYAT -->
+{{-- <div class="modal fade"
+     id="modalRiwayatModel"
+     tabindex="-1">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header bg-primary text-white">
+
+                <h5 class="modal-title font-weight-bold">
+
+                    <i class="fas fa-history mr-2"></i>
+                    Riwayat Pelatihan Model AI
+
+                </h5>
+
+                <button class="close text-white"
+                        data-dismiss="modal">
+
+                    <span>&times;</span>
+
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead class="thead-light">
+
+                            <tr>
+
+                                <th>No</th>
+                                <th>Tanggal Training</th>
+                                <th>Total Data</th>
+                                <th>MAPE</th>
+                                <th>Keterangan</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @forelse($riwayatModel as $i => $r)
+
+                                <tr>
+
+                                    <td>{{ $i + 1 }}</td>
+
+                                    <td>
+
+                                        {{ date('d M Y H:i', strtotime($r->tanggal_update)) }}
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ $r->total_data }}
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="badge badge-info p-2">
+
+                                            {{ number_format($r->mape_model_baru, 2) }} %
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        {{ $r->keterangan ?? '-' }}
+
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+
+                                    <td colspan="5"
+                                        class="text-center text-muted">
+
+                                        Belum ada riwayat model
+
+                                    </td>
+
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div> --}}
+
+
+<!-- JS -->
+<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+<!-- SELECT2 -->
+<script>
+
 $(document).ready(function(){
-    $('.editBtn').click(function(){
-        var id = $(this).data('id');
-        var nama = $(this).data('nama');
 
-        // Set value input modal
-        $('#edit_nama_kategori').val(nama);
-
-        // Set action form ke route update dengan ID kategori
-        $('#editForm').attr('action', '/superadmin/kategoriproduk/update/' + id);
-
-        // Tampilkan modal
-        $('#editKategoriModal').modal('show');
+    $('.select2').select2({
+        width: '100%'
     });
+
 });
+
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script>
-function hapusKategori(id) {
-  Swal.fire({
-    title: 'Yakin ingin menghapus kategori ini?',
-    icon: 'warning',
-    showCancelButton: true,
-    confirmButtonText: 'OK',
-    cancelButtonText: 'Batal',
-    customClass: {
-      confirmButton: 'btn btn-primary mx-2 swal-btn',
-      cancelButton: 'btn btn-cancel mx-2 swal-btn'
-    },
-    buttonsStyling: false
-  }).then((result) => {
-    if (result.isConfirmed) {
-      document.getElementById('delete-form-' + id).submit();
 
-      // (Opsional) Tampilkan notifikasi sukses
-      Swal.fire({
-        title: 'Terhapus!',
-        text: 'Kategori telah dihapus.',
-        icon: 'success',
-        confirmButtonText: 'OK',
-        customClass: {
-          confirmButton: 'btn btn-primary swal-btn'
-        },
-        buttonsStyling: false
-      });
+<!-- AUTO MUSIM -->
+<script>
+
+$('#bulan').change(function(){
+
+    let bulan = parseInt($(this).val());
+
+    if([11,12,1,2,3,4].includes(bulan)){
+
+        $('#musim').val('Hujan');
+
+    }else{
+
+        $('#musim').val('Kemarau');
+
     }
-  });
-}
+
+});
+
 </script>
+
+
+<!-- AJAX -->
 <script>
-    $(document).ready(function() {
-        $('.select2').select2({
-            width: '100%'
-        });
+
+$('#filterPrediksiForm').submit(function(e){
+
+    e.preventDefault();
+
+    $.ajax({
+
+        url: "{{ route('superadmin.forecast.predict') }}",
+
+        type: "POST",
+
+        data: $(this).serialize(),
+
+        beforeSend: function(){
+
+            $('#btnPrediksi')
+                .prop('disabled', true)
+                .html(
+                    '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...'
+                );
+
+        },
+
+        success: function(response){
+
+            alert(
+                'Prediksi berhasil\n\n' +
+                'Hasil Prediksi : ' +
+                response.prediksi +
+                ' Unit'
+            );
+
+            location.reload();
+
+        },
+
+        error: function(xhr){
+
+            console.log(xhr.responseText);
+
+            let pesan = 'Gagal melakukan prediksi';
+
+            if(xhr.responseJSON){
+
+                if(xhr.responseJSON.message){
+
+                    pesan += '\n\n' + xhr.responseJSON.message;
+
+                }
+
+            }
+
+            alert(pesan);
+
+        },
+
+        complete: function(){
+
+            $('#btnPrediksi')
+                .prop('disabled', false)
+                .html(
+                    '<i class="fas fa-chart-line mr-1"></i> Prediksi'
+                );
+
+        }
+
     });
+
+});
+
 </script>
-
-
-
-
-</body>
-</html>
-

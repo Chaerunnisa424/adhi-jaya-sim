@@ -17,6 +17,9 @@
 
     <!-- Custom styles for this template -->
     <link href="{{ asset('css/sb-admin-2.min.css') }}" rel="stylesheet">
+
+    <!-- DataTables CSS -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" rel="stylesheet">
     <!-- di dalam <head> -->
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
 
@@ -31,11 +34,12 @@
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+<!-- Sidebar - Brand -->
+<a class="sidebar-brand d-flex align-items-center justify-content-center"
+   href="{{ url('/superadmin/dashboard') }}">
 
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
-            </a>
+    <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
+</a>
 
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
@@ -84,6 +88,14 @@
                 <a class="nav-link" href="{{ url('/superadmin/user') }}">
                     <i class="fas fa-users"></i>
                     <span>Data User</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Data Cabang -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
+                    <i class="fas fa-building"></i>
+                    <span>Data Cabang</span>
                 </a>
             </li>
 
@@ -143,7 +155,7 @@
                 LAPORAN
             </div>
 
-            <!-- Nav Item - Laporan Transaksi -->
+           <!-- Nav Item - Laporan Transaksi -->
             <li class="nav-item">
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLaporan"
                     aria-expanded="true" aria-controls="collapseLaporan">
@@ -152,16 +164,16 @@
                 </a>
                 <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
+                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
                     </div>
                 </div>
             </li>
 
             <!-- Nav Item - Laporan Laba & Rugi -->
             <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan-labarugi') }}">
+                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
                     <i class="fas fa-chart-line"></i>
                     <span>Laporan Laba & Rugi</span>
                 </a>
@@ -215,10 +227,14 @@
                 </button>
 
                 <!-- Topbar Search -->
-                <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+                <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search"
+                    onsubmit="return false;">
                     <div class="input-group">
-                        <input type="text" class="form-control bg-light border small" placeholder="Cari..."
-                            aria-label="Search" aria-describedby="basic-addon2">
+                        <input type="text"
+                            id="topbarSearch"
+                            class="form-control bg-light border small"
+                            placeholder="Cari kategori..."
+                            aria-label="Search">
 
                         <div class="input-group-append">
                             <button class="btn btn-primary" type="button">
@@ -232,52 +248,87 @@
             <ul class="navbar-nav ml-auto">
 
                 <!-- Nav Item - Alerts -->
-                <li class="nav-item dropdown no-arrow mx-1">
-                    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fas fa-bell fa-fw"></i>
-                        <span class="badge badge-danger badge-counter">3+</span>
-                    </a>
-                    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="alertsDropdown">
-                        <h6 class="dropdown-header">Alerts Center</h6>
-                        <a class="dropdown-item d-flex align-items-center" href="#">
-                            <div class="mr-3">
-                                <div class="icon-circle bg-primary">
-                                    <i class="fas fa-file-alt text-white"></i>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="small text-gray-500">December 12, 2019</div>
-                                <span class="font-weight-bold">A new monthly report is ready to download!</span>
-                            </div>
-                        </a>
-                    </div>
-                </li>
+<li class="nav-item dropdown no-arrow mx-1">
+    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
+        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 
-                <div class="topbar-divider d-none d-sm-block"></div>
+        <i class="fas fa-bell fa-fw"></i>
+
+        @if(isset($unreadCount) && $unreadCount > 0)
+            <span class="badge badge-danger badge-counter">
+                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+            </span>
+        @endif
+    </a>
+
+    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+        aria-labelledby="alertsDropdown">
+
+        <h6 class="dropdown-header">
+            Notifikasi
+        </h6>
+
+        @forelse($notifikasi ?? [] as $notif)
+            <a class="dropdown-item d-flex align-items-center" href="#">
+                <div class="mr-3">
+                    <div class="icon-circle bg-primary">
+                        <i class="fas fa-bell text-white"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="small text-gray-500">
+                        {{ \Carbon\Carbon::parse($notif->created_at)->format('d M Y H:i') }}
+                    </div>
+
+                    <span class="{{ $notif->status == 'unread' ? 'font-weight-bold' : '' }}">
+                        {{ $notif->pesan }}
+                    </span>
+                </div>
+            </a>
+        @empty
+            <a class="dropdown-item text-center small text-gray-500">
+                Tidak ada notifikasi
+            </a>
+        @endforelse
+
+        <a class="dropdown-item text-center small text-gray-500">
+            Tampilkan Semua Notifikasi
+        </a>
+    </div>
+</li>
+
+<div class="topbar-divider d-none d-sm-block"></div>
 
                 <!-- Nav Item - User Information -->
-                <li class="nav-item dropdown no-arrow">
-                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                        <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                    </a>
-                    <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                        aria-labelledby="userDropdown">
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i> Profile
-                        </a>
-                        <a class="dropdown-item" href="#">
-                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i> Settings
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i> Logout
-                        </a>
-                    </div>
-                </li>
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+                            </a>
+                            <!-- Dropdown - User Information -->
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
+                                aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
+                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Profile
+                                </a>
+                                {{-- <a class="dropdown-item" href="#">
+                                    <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Settings
+                                </a>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Activity Log
+                                </a> --}}
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
             </ul>
         </nav>
         <!-- End of Topbar -->
@@ -288,68 +339,97 @@
 <!-- Begin Page Content -->
 <div class="container-fluid">
 
-    <!-- Page Heading -->
+    <!-- Heading -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
-        <h1 class="h3 mb-0 text-gray-800 text-left">Data Kategori Produk</h1>
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-tags mr-2"></i> Data Kategori Produk
+        </h1>
 
-        <!-- Tombol untuk buka popup modal -->
-        <button class="btn btn-primary btn-sm shadow-sm" data-toggle="modal" data-target="#tambahKategoriModal">
+        <button class="btn btn-primary btn-sm shadow-sm"
+                data-toggle="modal"
+                data-target="#tambahKategoriModal">
             <i class="fas fa-plus fa-sm mr-2"></i> Tambah Kategori
         </button>
-
-
     </div>
 
-    <!-- Tabel Data Kategori -->
+    <!-- Tabel -->
     <div class="card shadow mb-4">
+
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary text-left">Daftar Kategori Produk</h6>
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-list mr-2"></i> Daftar Kategori Produk
+            </h6>
         </div>
+
         <div class="card-body">
+
             <div class="table-responsive">
-                <table class="table table-bordered text-left" id="dataTable" width="100%" cellspacing="0">
+
+                <table class="table table-bordered" id="dataTable">
+
                     <thead class="thead-light">
                         <tr>
-                            <th style="width: 5%;">No</th>
+                            <th style="width:5%;">No</th>
                             <th>Nama Kategori</th>
-                            <th style="width: 20%;">Aksi</th>
+                            <th style="width:20%;">Aksi</th>
                         </tr>
                     </thead>
+
                     <tbody>
+
                     @forelse ($kategoriproduk as $index => $item)
+
                         <tr>
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $item->nama_kategori }}</td>
+
                             <td>
-                            <button type="button" class="btn btn-warning btn-sm editBtn"
-                        data-id="{{ $item->id_kategori }}"
-                        data-nama="{{ $item->nama_kategori }}">
-                    <i class="fas fa-edit"></i>
-                </button>
 
-                <form id="delete-form-{{ $item->id_kategori }}"
-                    action="{{ route('superadmin.kategoriproduk.delete', $item->id_kategori) }}"
-                    method="POST" style="display:inline;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="button" class="btn btn-danger btn-sm" onclick="hapusKategori('{{ $item->id_kategori }}')">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
-                </form>
+                                <button type="button"
+                                        class="btn btn-warning btn-sm editBtn"
+                                        data-id="{{ $item->id_kategori }}"
+                                        data-nama="{{ $item->nama_kategori }}">
+                                    <i class="fas fa-edit"></i>
+                                </button>
 
-            </td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="3" class="text-center">Belum ada data kategori.</td>
-        </tr>
-    @endforelse
-</tbody>
+                                <form id="delete-form-{{ $item->id_kategori }}"
+                                      action="{{ route('superadmin.kategoriproduk.delete', $item->id_kategori) }}"
+                                      method="POST"
+                                      style="display:inline;">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    {{-- <button type="button"
+                                            class="btn btn-danger btn-sm"
+                                            onclick="hapusKategori('{{ $item->id_kategori }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button> --}}
+                                </form>
+
+                            </td>
+                        </tr>
+
+                    @empty
+
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                Belum ada data kategori.
+                            </td>
+                        </tr>
+
+                    @endforelse
+
+                    </tbody>
 
                 </table>
+
             </div>
+
         </div>
+
     </div>
+
+
 
    <!-- Modal Tambah Kategori -->
 <div class="modal fade" id="tambahKategoriModal" tabindex="-1" role="dialog" aria-labelledby="tambahKategoriModalLabel" aria-hidden="true">
@@ -444,7 +524,7 @@
     <footer class="sticky-footer bg-white">
         <div class="container my-auto">
             <div class="copyright text-center my-auto">
-                <span>Copyright &copy; Adhi Rekso 2026</span>
+                <span>Copyright &copy; Chaerunnisa Salsabila 2026</span>
             </div>
         </div>
     </footer>
@@ -480,8 +560,12 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">Batal</button>
-                    <a class="btn btn-primary equal-btn" href="login.html">Logout</a>
+                    <button class="btn btn-secondary equal-btn" type="button" data-dismiss="modal">
+                        Batal
+                    </button>
+                    <a class="btn btn-primary equal-btn" href="/">
+                        Logout
+                    </a>
                 </div>
 
             </div>
@@ -574,6 +658,22 @@ function hapusKategori(id) {
 }
 </script>
 
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+<script>
+$(document).ready(function(){
+
+    var table = $('#dataTable').DataTable({
+        dom: 'lrtip'
+    });
+
+    // Search dari topbar
+    $('#topbarSearch').on('keyup', function () {
+        table.search(this.value).draw();
+    });
+
+});
+</script>
 
 
 </body>

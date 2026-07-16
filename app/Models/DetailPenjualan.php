@@ -15,8 +15,9 @@ class DetailPenjualan extends Model
 
     protected $fillable = [
         'id_penjualan',
-        'kode_produk',
+        'id_produk',
         'jumlah',
+        'harga_jual',
         'subtotal'
     ];
 
@@ -28,11 +29,13 @@ class DetailPenjualan extends Model
         return $this->belongsTo(Penjualan::class, 'id_penjualan', 'id_penjualan');
     }
 
+
+
     // ========================
     // RELASI KE PRODUK
     // ========================
     public function produk()
     {
-        return $this->belongsTo(Produk::class, 'kode_produk', 'kode_produk');
+        return $this->belongsTo(Produk::class, 'id_produk', 'id_produk');
     }
 }

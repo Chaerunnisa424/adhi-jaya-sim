@@ -16,11 +16,37 @@ class Produk extends Model
     protected $fillable = [
         'kode_produk',
         'nama_produk',
+        'id_supplier',
         'id_kategori',
-        'satuan',
+        'id_satuan',
         'harga_beli',
         'harga_jual',
-        'stok',
-        'stok_minimum'
     ];
+
+    public function supplier()
+    {
+        return $this->belongsTo(
+            Supplier::class,
+            'id_supplier',
+            'id_supplier'
+        );
+    }
+
+    public function kategori()
+    {
+        return $this->belongsTo(
+            KategoriProduk::class,
+            'id_kategori',
+            'id_kategori'
+        );
+    }
+
+    // public function satuan()
+    // {
+    //     return $this->belongsTo(
+    //         Satuan::class,
+    //         'id_satuan',
+    //         'id_satuan'
+    //     );
+    // }
 }

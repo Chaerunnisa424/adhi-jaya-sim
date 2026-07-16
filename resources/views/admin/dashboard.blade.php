@@ -9,7 +9,9 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <title>Adhi Rekso - Dashboard Superadmin</title>
+    <title>
+    {{ Auth::user()->cabang->nama_cabang ?? '' }}
+    </title>
 
     <!-- Custom fonts for this template -->
     <link href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
@@ -17,10 +19,15 @@
 
     <!-- Custom styles for this template -->
     <link href="{{ asset('css/sb-admin-2.min.css') }}" rel="stylesheet">
+    <!-- di dalam <head> -->
+    <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
+
 
 </head>
 
 <body id="page-top">
+
+
 
     <!-- Page Wrapper -->
     <div id="wrapper">
@@ -28,18 +35,21 @@
         <!-- Sidebar -->
         <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+<!-- Sidebar - Brand -->
+<a class="sidebar-brand d-flex align-items-center justify-content-center"
+   href="{{ url('/admin/dashboard') }}">
 
-                <div class="sidebar-brand-text mx-3">Adhi Rekso</div>
-            </a>
+    <div class="sidebar-brand-text mx-3">
+    {{ Auth::user()->cabang->nama_cabang ?? 'Adhi Jaya Tani' }}
+    </div>
+</a>
 
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
 
             <!-- Nav Item - Dashboard -->
             <li class="nav-item active">
-                <a class="nav-link" href="index.html">
+               <a class="nav-link" href="{{ route('admin.dashboard') }}">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
                     <span>Dashboard</span></a>
             </li>
@@ -49,95 +59,79 @@
 
             <!-- Heading -->
             <div class="sidebar-heading">
-                Interface
+                MASTER DATA
             </div>
 
-            <!-- Nav Item - Pages Collapse Menu -->
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
-                    aria-expanded="true" aria-controls="collapseTwo">
-                    <i class="fas fa-fw fa-cog"></i>
-                    <span>Components</span>
+
+            <!-- Nav Item - Data Produk -->
+           <li class="nav-item">
+                <a class="nav-link" href="{{ route('admin.produk.index') }}">
+                    <i class="fas fa-box-open"></i>
+                    <span>Data Produk</span>
                 </a>
-                <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Custom Components:</h6>
-                        <a class="collapse-item" href="buttons.html">Buttons</a>
-                        <a class="collapse-item" href="cards.html">Cards</a>
-                    </div>
-                </div>
             </li>
 
-            <!-- Nav Item - Utilities Collapse Menu -->
             <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseUtilities"
-                    aria-expanded="true" aria-controls="collapseUtilities">
-                    <i class="fas fa-fw fa-wrench"></i>
-                    <span>Utilities</span>
+                <a class="nav-link" href="{{ route('admin.stok') }}">
+                    <i class="fas fa-box-open"></i>
+                    <span>Data Stok</span>
                 </a>
-                <div id="collapseUtilities" class="collapse" aria-labelledby="headingUtilities"
-                    data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Custom Utilities:</h6>
-                        <a class="collapse-item" href="utilities-color.html">Colors</a>
-                        <a class="collapse-item" href="utilities-border.html">Borders</a>
-                        <a class="collapse-item" href="utilities-animation.html">Animations</a>
-                        <a class="collapse-item" href="utilities-other.html">Other</a>
-                    </div>
-                </div>
             </li>
+
 
             <!-- Divider -->
             <hr class="sidebar-divider">
 
             <!-- Heading -->
             <div class="sidebar-heading">
-                Addons
+                TRANSAKSI
             </div>
 
-            <!-- Nav Item - Pages Collapse Menu -->
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages"
-                    aria-expanded="true" aria-controls="collapsePages">
-                    <i class="fas fa-fw fa-folder"></i>
-                    <span>Pages</span>
+
+
+            <!-- Nav Item - Pembelian -->
+            <li class="nav-item ">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePembelian"
+                    aria-expanded="true" aria-controls="collapsePembelian">
+                    <i class="fas fa-shopping-basket"></i>
+                    <span>Pembelian</span>
                 </a>
-                <div id="collapsePages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+                <div id="collapsePembelian" class="collapse" aria-labelledby="headingPembelian" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Login Screens:</h6>
-                        <a class="collapse-item" href="login.html">Login</a>
-                        <a class="collapse-item" href="register.html">Register</a>
-                        <a class="collapse-item" href="forgot-password.html">Forgot Password</a>
-                        <div class="collapse-divider"></div>
-                        <h6 class="collapse-header">Other Pages:</h6>
-                        <a class="collapse-item" href="404.html">404 Page</a>
-                        <a class="collapse-item" href="blank.html">Blank Page</a>
+                        <h6 class="collapse-header">Kelola Pembelian:</h6>
+                        <a class="collapse-item " href="{{ url('/admin/pembelian/create') }}">Catat Transaksi</a>
+                        <a class="collapse-item" href="{{ url('/admin/pembelian') }}">Daftar Transaksi</a>
                     </div>
                 </div>
             </li>
 
-            <!-- Nav Item - Charts -->
+
+
+            <!-- Nav Item - Penjualan -->
             <li class="nav-item">
-                <a class="nav-link" href="charts.html">
-                    <i class="fas fa-fw fa-chart-area"></i>
-                    <span>Charts</span></a>
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePenjualan"
+                    aria-expanded="true" aria-controls="collapsePenjualan">
+                    <i class="fas fa-cash-register"></i>
+                    <span>Penjualan</span>
+                </a>
+                <div id="collapsePenjualan" class="collapse" aria-labelledby="headingPenjualan" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <h6 class="collapse-header">Kelola Penjualan:</h6>
+                        <a class="collapse-item" href="{{ url('/admin/penjualan/create') }}">Catat Transaksi</a>
+                        <a class="collapse-item" href="{{ url('/admin/penjualan') }}">Daftar Transaksi</a>
+                    </div>
+                </div>
             </li>
 
-            <!-- Nav Item - Tables -->
-            <li class="nav-item">
-                <a class="nav-link" href="tables.html">
-                    <i class="fas fa-fw fa-table"></i>
-                    <span>Tables</span></a>
+
+
+             <!-- Nav Item - Pengeluaran -->
+            <li class="nav-item ">
+                <a class="nav-link" href="{{ url('/admin/pengeluaran') }}">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Pengeluaran</span>
+                </a>
             </li>
-
-            <!-- Divider -->
-            <hr class="sidebar-divider d-none d-md-block">
-
-            <!-- Sidebar Toggler (Sidebar) -->
-            <div class="text-center d-none d-md-inline">
-                <button class="rounded-circle border-0" id="sidebarToggle"></button>
-            </div>
-
 
         </ul>
         <!-- End of Sidebar -->
@@ -156,19 +150,7 @@
                         <i class="fa fa-bars"></i>
                     </button>
 
-                    <!-- Topbar Search -->
-                    <form
-                        class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-                        <div class="input-group">
-                            <input type="text" class="form-control bg-light border-0 small" placeholder="Search for..."
-                                aria-label="Search" aria-describedby="basic-addon2">
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="button">
-                                    <i class="fas fa-search fa-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+                   
 
                     <!-- Topbar Navbar -->
                     <ul class="navbar-nav ml-auto">
@@ -197,81 +179,118 @@
                             </div>
                         </li>
 
-                        <!-- Nav Item - Alerts -->
-                        <li class="nav-item dropdown no-arrow mx-1">
-                            <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fas fa-bell fa-fw"></i>
-                                <!-- Counter - Alerts -->
-                                <span class="badge badge-danger badge-counter">3+</span>
-                            </a>
-                            <!-- Dropdown - Alerts -->
-                            <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                                aria-labelledby="alertsDropdown">
-                                <h6 class="dropdown-header">
-                                    Alerts Center
-                                </h6>
-                                <a class="dropdown-item d-flex align-items-center" href="#">
-                                    <div class="mr-3">
-                                        <div class="icon-circle bg-primary">
-                                            <i class="fas fa-file-alt text-white"></i>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="small text-gray-500">December 12, 2019</div>
-                                        <span class="font-weight-bold">A new monthly report is ready to download!</span>
-                                    </div>
-                                </a>
-                                <a class="dropdown-item d-flex align-items-center" href="#">
-                                    <div class="mr-3">
-                                        <div class="icon-circle bg-success">
-                                            <i class="fas fa-donate text-white"></i>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="small text-gray-500">December 7, 2019</div>
-                                        $290.29 has been deposited into your account!
-                                    </div>
-                                </a>
-                                <a class="dropdown-item d-flex align-items-center" href="#">
-                                    <div class="mr-3">
-                                        <div class="icon-circle bg-warning">
-                                            <i class="fas fa-exclamation-triangle text-white"></i>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="small text-gray-500">December 2, 2019</div>
-                                        Spending Alert: We've noticed unusually high spending for your account.
-                                    </div>
-                                </a>
-                                <a class="dropdown-item text-center small text-gray-500" href="#">Show All Alerts</a>
-                            </div>
-                        </li>
+                      <!-- Nav Item - Alerts -->
+<li class="nav-item dropdown no-arrow mx-1">
 
-                        <div class="topbar-divider d-none d-sm-block"></div>
+    <a class="nav-link dropdown-toggle"
+       href="#"
+       id="alertsDropdown"
+       role="button"
+       data-toggle="dropdown"
+       aria-haspopup="true"
+       aria-expanded="false">
 
-                        <!-- Nav Item - User Information -->
+        <i class="fas fa-bell fa-fw"></i>
+
+        @if(isset($unreadCount) && $unreadCount > 0)
+
+            <span class="badge badge-danger badge-counter">
+                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
+            </span>
+
+        @endif
+
+    </a>
+
+    <!-- DROPDOWN -->
+    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
+         aria-labelledby="alertsDropdown">
+
+        <h6 class="dropdown-header">
+            Notifikasi
+        </h6>
+
+        @forelse($notifikasi ?? [] as $notif)
+
+            <a class="dropdown-item d-flex align-items-center
+                {{ $notif->status == 'unread' ? 'bg-light' : '' }}"
+               href="{{ route('notifikasi.read', $notif->id_notifikasi) }}">
+
+                <div class="mr-3">
+
+                    <div class="icon-circle
+                        {{ $notif->status == 'unread' ? 'bg-primary' : 'bg-secondary' }}">
+
+                        <i class="fas fa-bell text-white"></i>
+
+                    </div>
+
+                </div>
+
+                <div class="w-100">
+
+                    <div class="small text-gray-500">
+
+                        {{ \Carbon\Carbon::parse($notif->created_at)->format('d M Y H:i') }}
+
+                    </div>
+
+                    <span class="{{ $notif->status == 'unread' ? 'font-weight-bold text-dark' : 'text-gray-700' }}">
+
+                        {{ $notif->pesan }}
+
+                    </span>
+
+                </div>
+
+            </a>
+
+        @empty
+
+            <a class="dropdown-item text-center small text-gray-500">
+                Tidak ada notifikasi
+            </a>
+
+        @endforelse
+
+        <!-- LIHAT SEMUA -->
+        <a class="dropdown-item text-center small text-primary"
+           href="{{ route('notifikasi.index') }}">
+
+            Tampilkan Semua Notifikasi
+
+        </a>
+
+    </div>
+
+</li>
+
+<div class="topbar-divider d-none d-sm-block"></div>
+
+
+
+                           <!-- Nav Item - User Information -->
                         <li class="nav-item dropdown no-arrow">
                             <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
                                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
+                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Admin</span>
                                 <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
                             </a>
                             <!-- Dropdown - User Information -->
                             <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
                                 aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="{{ route('admin.profile.index') }}">
                                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Profile
                                 </a>
-                                <a class="dropdown-item" href="#">
+                                {{-- <a class="dropdown-item" href="#">
                                     <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Settings
                                 </a>
                                 <a class="dropdown-item" href="#">
                                     <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
                                     Activity Log
-                                </a>
+                                </a> --}}
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
                                     <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
@@ -279,268 +298,540 @@
                                 </a>
                             </div>
                         </li>
-
+                        
                     </ul>
 
                 </nav>
                 <!-- End of Topbar -->
 
-                <!-- Begin Page Content -->
-                <div class="container-fluid">
-
-                    <!-- Page Heading -->
-                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-                        <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
-                        <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm"><i
-                                class="fas fa-download fa-sm text-white-50"></i> Generate Report</a>
-                    </div>
-
-                    <!-- Content Row -->
-                    <div class="row">
-
-                        <!-- Earnings (Monthly) Card Example -->
-                        <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-primary shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                                Earnings (Monthly)</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">$40,000</div>
-                                        </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Earnings (Monthly) Card Example -->
-                        <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-success shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                                                Earnings (Annual)</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">$215,000</div>
-                                        </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Earnings (Monthly) Card Example -->
-                        <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-info shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Tasks
-                                            </div>
-                                            <div class="row no-gutters align-items-center">
-                                                <div class="col-auto">
-                                                    <div class="h5 mb-0 mr-3 font-weight-bold text-gray-800">50%</div>
-                                                </div>
-                                                <div class="col">
-
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Pending Requests Card Example -->
-                        <div class="col-xl-3 col-md-6 mb-4">
-                            <div class="card border-left-warning shadow h-100 py-2">
-                                <div class="card-body">
-                                    <div class="row no-gutters align-items-center">
-                                        <div class="col mr-2">
-                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                                                Pending Requests</div>
-                                            <div class="h5 mb-0 font-weight-bold text-gray-800">18</div>
-                                        </div>
-                                        <div class="col-auto">
-                                            <i class="fas fa-comments fa-2x text-gray-300"></i>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Content Row -->
-
-                    <div class="row">
-
-                        <!-- Area Chart -->
-                        <div class="col-xl-8 col-lg-7">
-                            <div class="card shadow mb-4">
-                                <!-- Card Header - Dropdown -->
-                                <div
-                                    class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                    <h6 class="m-0 font-weight-bold text-primary">Earnings Overview</h6>
-                                    <div class="dropdown no-arrow">
-                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
-                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
-                                        </a>
-                                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
-                                            aria-labelledby="dropdownMenuLink">
-                                            <div class="dropdown-header">Dropdown Header:</div>
-                                            <a class="dropdown-item" href="#">Action</a>
-                                            <a class="dropdown-item" href="#">Another action</a>
-                                            <div class="dropdown-divider"></div>
-                                            <a class="dropdown-item" href="#">Something else here</a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Card Body -->
-                                <div class="card-body">
-                                    <div class="chart-area">
-                                        <canvas id="myAreaChart"></canvas>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Pie Chart -->
-                        <div class="col-xl-4 col-lg-5">
-                            <div class="card shadow mb-4">
-                                <!-- Card Header - Dropdown -->
-                                <div
-                                    class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
-                                    <h6 class="m-0 font-weight-bold text-primary">Revenue Sources</h6>
-                                    <div class="dropdown no-arrow">
-                                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink"
-                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
-                                        </a>
-                                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in"
-                                            aria-labelledby="dropdownMenuLink">
-                                            <div class="dropdown-header">Dropdown Header:</div>
-                                            <a class="dropdown-item" href="#">Action</a>
-                                            <a class="dropdown-item" href="#">Another action</a>
-                                            <div class="dropdown-divider"></div>
-                                            <a class="dropdown-item" href="#">Something else here</a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- Card Body -->
-                                <div class="card-body">
-                                    <div class="chart-pie pt-4 pb-2">
-                                        <canvas id="myPieChart"></canvas>
-                                    </div>
-                                    <div class="mt-4 text-center small">
-                                        <span class="mr-2">
-                                            <i class="fas fa-circle text-primary"></i> Direct
-                                        </span>
-                                        <span class="mr-2">
-                                            <i class="fas fa-circle text-success"></i> Social
-                                        </span>
-                                        <span class="mr-2">
-                                            <i class="fas fa-circle text-info"></i> Referral
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Content Row -->
-                    <div class="row">
-
-                        <!-- Content Column -->
-                        <div class="col-lg-6 mb-4">
 
 
 
 
 
-                        </div>
-
-                        <div class="col-lg-6 mb-4">
 
 
 
 
+<!-- Begin Page Content -->
+<div class="container-fluid">
 
-                        </div>
-                    </div>
+    <!-- Heading -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
 
-                </div>
-                <!-- /.container-fluid -->
+    <h1 class="h3 mb-0 text-gray-800 font-weight-bold">
+        Dashboard
+    </h1>
 
-            </div>
-            <!-- End of Main Content -->
-
-            <!-- Footer -->
-            <footer class="sticky-footer bg-white">
-                <div class="container my-auto">
-                    <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; Adhi Rekso 2026</span>
-                    </div>
-                </div>
-            </footer>
-            <!-- End of Footer -->
-
-        </div>
-        <!-- End of Content Wrapper -->
-
+    <div class="text-muted">
+        <i class="fas fa-calendar-alt mr-1"></i>
+        Periode: <strong>{{ \Carbon\Carbon::now()->translatedFormat('F Y') }}</strong>
     </div>
-    <!-- End of Page Wrapper -->
 
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
-    </a>
+</div>
 
-    <!-- Logout Modal-->
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
+
+ <!-- CARD SUMMARY -->
+<div class="row">
+
+    <!-- Total Penjualan -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                        Total Penjualan
+                    </div>
+
+                    <div class="h5 font-weight-bold text-gray-800 mb-1">
+                        Rp {{ number_format($totalPenjualan,0,',','.') }}
+                    </div>
+
+                    <small>
+                        @if($growthPenjualan >= 0)
+                            <span class="text-success">
+                                <i class="fas fa-arrow-up"></i>
+                                {{ number_format($growthPenjualan,1) }}%
+                            </span>
+                        @else
+                            <span class="text-danger">
+                                <i class="fas fa-arrow-down"></i>
+                                {{ number_format(abs($growthPenjualan),1) }}%
+                            </span>
+                        @endif
+                        <span class="text-muted">vs bulan lalu</span>
+                    </small>
                 </div>
-                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                    <a class="btn btn-primary" href="login.html">Logout</a>
+
+                <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center"
+                    style="width:50px;height:50px;">
+                    <i class="fas fa-cash-register text-white"></i>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap core JavaScript-->
-    <script src="vendor/jquery/jquery.min.js"></script>
-    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- Total Pembelian -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body d-flex justify-content-between align-items-center">
 
-    <!-- Core plugin JavaScript-->
-    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+                <div>
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                        Total Pembelian
+                    </div>
 
-    <!-- Custom scripts for all pages-->
-    <script src="js/sb-admin-2.min.js"></script>
+                    <div class="h5 font-weight-bold text-gray-800 mb-1">
+                        Rp {{ number_format($totalPembelian,0,',','.') }}
+                    </div>
 
-    <!-- Page level plugins -->
-    <script src="vendor/chart.js/Chart.min.js"></script>
+                    <small>
+                        @if($growthPembelian >= 0)
+                            <span class="text-success">
+                                <i class="fas fa-arrow-up"></i>
+                                {{ number_format($growthPembelian,1) }}%
+                            </span>
+                        @else
+                            <span class="text-danger">
+                                <i class="fas fa-arrow-down"></i>
+                                {{ number_format(abs($growthPembelian),1) }}%
+                            </span>
+                        @endif
+                        <span class="text-muted">vs bulan lalu</span>
+                    </small>
+                </div>
 
-    <!-- Page level custom scripts -->
-    <script src="js/demo/chart-area-demo.js"></script>
-    <script src="js/demo/chart-pie-demo.js"></script>
+                <div class="rounded-circle bg-success d-flex align-items-center justify-content-center"
+                    style="width:50px;height:50px;">
+                    <i class="fas fa-shopping-cart text-white"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Laba Bersih -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                        Laba Bersih
+                    </div>
+
+                    <div class="h5 font-weight-bold text-gray-800 mb-1">
+                        Rp {{ number_format($labaBersih,0,',','.') }}
+                    </div>
+
+                    <small>
+                        @if($growthLaba >= 0)
+                            <span class="text-success">
+                                <i class="fas fa-arrow-up"></i>
+                                {{ number_format($growthLaba,1) }}%
+                            </span>
+                        @else
+                            <span class="text-danger">
+                                <i class="fas fa-arrow-down"></i>
+                                {{ number_format(abs($growthLaba),1) }}%
+                            </span>
+                        @endif
+                        <span class="text-muted">vs bulan lalu</span>
+                    </small>
+                </div>
+
+                <div class="rounded-circle bg-warning d-flex align-items-center justify-content-center"
+                    style="width:50px;height:50px;">
+                    <i class="fas fa-wallet text-white"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Stok Menipis -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body d-flex justify-content-between align-items-center">
+
+                <div>
+                    <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                        Stok Menipis
+                    </div>
+
+                    <div class="h5 font-weight-bold text-gray-800 mb-1">
+                        {{ $stokMenipis }} Produk
+                    </div>
+
+                    <small class="text-muted">
+                        Perlu segera restok
+                    </small>
+                </div>
+
+                <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center"
+                    style="width:50px;height:50px;">
+                    <i class="fas fa-exclamation-triangle text-white"></i>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+
+    <!-- CHART ROW -->
+<div class="row d-flex align-items-stretch mb-4">
+
+    <!-- AREA CHART -->
+    <div class="col-xl-8 col-lg-7">
+
+    <div class="card shadow h-100 d-flex flex-column">
+
+        <div class="card-header dashboard-card-header">
+    <h6 id="titleChart" class="font-weight-bold text-primary m-0">
+        Top 10 Produk Terlaris
+    </h6>
+
+    <select id="modeChart" class="form-control form-control-sm">
+        <option value="terlaris">Terlaris</option>
+        <option value="terendah">Terendah</option>
+    </select>
+</div>
+
+        <div class="card-body">
+            <div style="position: relative; height: 380px;">
+                <canvas id="myAreaChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+       
+  <!-- KONTRIBUSI LABA PRODUK -->
+<div class="col-xl-4 col-lg-5">
+
+    <div class="card shadow h-100 d-flex flex-column">
+
+        <!-- HEADER -->
+        <div class="card-header dashboard-card-header">
+    <h6 class="font-weight-bold text-primary m-0">
+        Top 10 Produk Penyumbang Laba
+    </h6>
+
+    <select id="modeLaba" class="form-control form-control-sm">
+        <option value="tinggi">Tertinggi</option>
+        <option value="rendah">Terendah</option>
+    </select>
+</div>
+
+        <!-- BODY -->
+        <div class="card-body" style="overflow-y:auto; max-height: 380px;">
+
+            @php
+                $maxLaba = $kontribusiLaba->max('total_laba') ?: 1;
+
+                $warna = [
+                    '#40513B',
+                    '#506649',
+                    '#558049',
+                    '#9DC08B',
+                    '#B0CE88'
+                ];
+            @endphp
+
+
+    <div id="labaContainer"></div>
+
+
+        </div>
+    </div>
+</div>
+
+
+</div>
+<!-- /CHART ROW -->
+
+
+<!-- INSIGHT BULAN INI -->
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header dashboard-card-header py-3">
+                <h5 class="font-weight-bold text-primary m-0">
+                    <i class="fas fa-lightbulb mr-2"></i> Insight & Rekomendasi Bulan Ini
+                </h5>
+            </div>
+            <div class="card-body p-4">
+
+                @php
+                    $produkPerhatian = $kontribusiLabaTerendah->take(3);
+                    $adaProdukRugi = $produkPerhatian->count() && $produkPerhatian->first()->total_laba < 0;
+                @endphp
+
+
+                <div class="row">
+
+                    <!-- KIRI: Ranking Kategori Terlaris -->
+                    <div class="col-lg-4 mb-4 mb-lg-0">
+                        <div class="border rounded p-3 h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-layer-group text-info fa-lg mr-2"></i>
+                                <span class="text-gray-500 text-uppercase font-weight-bold" style="font-size: 0.85rem;">
+                                    Ranking Kategori Terlaris
+                                </span>
+                            </div>
+
+                            <div style="max-height: 260px; overflow-y: auto;">
+                                @forelse($rankingKategori as $i => $kat)
+                                    <div class="d-flex justify-content-between align-items-center py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
+                                        <span class="text-gray-800 font-weight-bold" style="font-size: 0.95rem;">
+                                            <span class="badge badge-pill badge-light border mr-2">{{ $i + 1 }}</span>
+                                            {{ $kat->nama_kategori }}
+                                        </span>
+                                        <span class="text-muted" style="font-size: 0.95rem;">
+                                            {{ $kat->total_terjual }} unit
+                                        </span>
+                                    </div>
+                                @empty
+                                    <div class="text-muted" style="font-size: 0.95rem;">Belum ada data</div>
+                                @endforelse
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TENGAH: Produk Perlu Ditinjau (kontribusi laba terendah) -->
+                    <div class="col-lg-4 mb-4 mb-lg-0">
+                        <div class="border rounded p-3 h-100">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-magnifying-glass-chart text-danger fa-lg mr-2"></i>
+                                <span class="text-gray-500 text-uppercase font-weight-bold" style="font-size: 0.85rem;">
+                                    Produk Perlu Ditinjau
+                                </span>
+                            </div>
+
+                            <div style="max-height: 260px; overflow-y: auto;">
+                                @forelse($produkPerhatian as $p)
+                                    <div class="d-flex justify-content-between align-items-center py-2 {{ !$loop->last ? 'border-bottom' : '' }}">
+                                        <span class="text-gray-800 font-weight-bold" style="font-size: 0.95rem;">
+                                            {{ $p->nama_produk }}
+                                        </span>
+                                        <span class="{{ $p->total_laba < 0 ? 'text-danger' : 'text-muted' }}" style="font-size: 0.95rem;">
+                                            Rp {{ number_format($p->total_laba,0,',','.') }}
+                                        </span>
+                                    </div>
+                                @empty
+                                    <div class="text-muted" style="font-size: 0.95rem;">Belum ada data</div>
+                                @endforelse
+                            </div>
+                            <div class="text-muted mt-2" style="font-size: 0.8rem;">
+                                Kontribusi laba terendah bulan ini &mdash; pertimbangkan evaluasi harga jual atau strategi promosinya.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KANAN: Grid metrik -->
+                    <div class="col-lg-4">
+                        <div class="row">
+
+                            <!-- Margin Keuntungan Rata-rata -->
+                            <div class="col-12 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="rounded-circle bg-success d-flex align-items-center justify-content-center mr-3 flex-shrink-0"
+                                        style="width:44px;height:44px;">
+                                        <i class="fas fa-percentage text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-500 text-uppercase font-weight-bold mb-1" style="font-size: 0.8rem;">Margin Keuntungan Rata-rata</div>
+                                        <div class="font-weight-bold text-gray-800" style="font-size: 1.25rem; line-height: 1.2;">
+                                            {{ number_format($marginKeuntungan, 1) }}%
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                
+                            <!-- Rata-rata Nilai Transaksi -->
+                            <div class="col-12 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center mr-3 flex-shrink-0"
+                                        style="width:44px;height:44px;">
+                                        <i class="fas fa-receipt text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-500 text-uppercase font-weight-bold mb-1" style="font-size: 0.8rem;">Rata-rata Nilai Transaksi</div>
+                                        <div class="font-weight-bold text-gray-800" style="font-size: 1.25rem; line-height: 1.2;">
+                                            Rp {{ number_format($rataRataTransaksi, 0, ',', '.') }}
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.8rem;">
+                                            dari {{ $jumlahTransaksi ?? 0 }} transaksi bulan ini
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status Stok -->
+                            <div class="col-12 mb-3">
+                                <div class="d-flex align-items-start">
+                                    <div class="rounded-circle {{ $stokMenipis > 0 ? 'bg-danger' : 'bg-secondary' }} d-flex align-items-center justify-content-center mr-3 flex-shrink-0"
+                                        style="width:44px;height:44px;">
+                                        <i class="fas fa-exclamation-triangle text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-500 text-uppercase font-weight-bold mb-1" style="font-size: 0.8rem;">Stok Menipis</div>
+                                        <div class="font-weight-bold text-gray-800" style="font-size: 1.25rem; line-height: 1.2;">
+                                            {{ $stokMenipis }} Produk
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.8rem;">
+                                            @if($stokMenipis > 0)
+                                                segera lakukan restok
+                                            @else
+                                                stok seluruh produk aman
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            @isset($cabangTerlaris)
+                            <div class="col-12">
+                                <div class="d-flex align-items-start">
+                                    <div class="rounded-circle bg-info d-flex align-items-center justify-content-center mr-3 flex-shrink-0"
+                                        style="width:44px;height:44px;">
+                                        <i class="fas fa-map-marker-alt text-white"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-gray-500 text-uppercase font-weight-bold mb-1" style="font-size: 0.8rem;">Cabang Penjualan Tertinggi</div>
+                                        <div class="font-weight-bold text-gray-800" style="font-size: 1.25rem; line-height: 1.2;">
+                                            {{ $cabangTerlaris->nama_cabang ?? '-' }}
+                                        </div>
+                                        <div class="text-muted" style="font-size: 0.8rem;">
+                                            Rp {{ number_format($cabangTerlaris->total ?? 0, 0, ',', '.') }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @endisset
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- /INSIGHT BULAN INI -->
+
+</div>
+<!-- /.container-fluid -->
+
+</div>
+<!-- End of Main Content -->
+
+
+<!-- Footer -->
+<footer class="sticky-footer bg-white">
+    <div class="container my-auto">
+        <div class="copyright text-center my-auto">
+            <span>Copyright &copy; Chaerunnisa Salsabila 2026</span>
+        </div>
+    </div>
+</footer>
+<!-- End of Footer -->
+
+</div>
+<!-- End of Content Wrapper -->
+
+</div>
+<!-- End of Page Wrapper -->
+
+
+<!-- Scroll to Top Button-->
+<a class="scroll-to-top rounded" href="#page-top">
+    <i class="fas fa-angle-up"></i>
+</a>
+
+
+<!-- Logout Modal-->
+<div class="modal fade" id="logoutModal" tabindex="-1" role="dialog"
+    aria-labelledby="logoutModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog" role="document">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="logoutModalLabel">
+                    Keluar dari Aplikasi?
+                </h5>
+
+                <button class="close" type="button" data-dismiss="modal"
+                    aria-label="Tutup">
+
+                    <span aria-hidden="true">×</span>
+
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+                Pilih "Logout" di bawah ini jika Anda yakin ingin mengakhiri sesi saat ini.
+            </div>
+
+            <div class="modal-footer">
+
+                <button class="btn btn-secondary equal-btn"
+                    type="button" data-dismiss="modal">
+
+                    Batal
+
+                </button>
+
+                <a class="btn btn-primary equal-btn" href="/">
+                    Logout
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- Bootstrap core JavaScript -->
+<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
+
+<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+
+<!-- Core plugin JavaScript -->
+<script src="{{ asset('vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+
+<!-- Custom scripts -->
+<script src="{{ asset('js/sb-admin-2.min.js') }}"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+window.dashboardData = {
+    produkTerlaris: @json($produkTerlaris),
+    produkTerendah: @json($produkTerendah),
+    labaTinggi: @json($kontribusiLaba),
+    labaRendah: @json($kontribusiLabaTerendah)
+};
+</script>
+
+<script src="{{ asset('js/superadmin/dashboard.js') }}"></script>
 
 </body>
-
 </html>

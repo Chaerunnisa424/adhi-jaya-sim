@@ -1,100 +1,203 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ================================
-    // LINE CHART – Tren Pengeluaran Bulanan
-    // ================================
+    // ======================================================
+    // LINE CHART - TREN PENGELUARAN BULANAN
+    // ======================================================
+
     const chartPengeluaran = document.getElementById('chartPengeluaran');
+
     if (chartPengeluaran) {
+
         const ctxLine = chartPengeluaran.getContext('2d');
 
         new Chart(ctxLine, {
+
             type: 'line',
+
             data: {
-                labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
+                labels: labelBulan,
+
                 datasets: [{
-                    label: 'Pengeluaran 2025',
-                    data: [12, 15, 14, 18, 20, 22, 19, 21, 23, 25, 28, 30], // Juta Rupiah
+                    label: 'Total Pengeluaran',
+
+                    data: dataPengeluaran,
+
                     borderColor: '#609966',
+                    backgroundColor: 'rgba(96,153,102,0.15)',
+
                     pointBackgroundColor: '#609966',
-                    pointBorderColor: '#fff',
+                    pointBorderColor: '#ffffff',
+
                     pointRadius: 4,
                     pointHoverRadius: 6,
+
+                    borderWidth: 3,
+
                     tension: 0.35,
-                    fill: false,
-                    borderWidth: 3
+
+                    fill: true
                 }]
             },
+
             options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
                 plugins: {
-                    legend: { labels: { color: '#609966' }},
-                    title: {
-                        display: false
+
+                    legend: {
+                        labels: {
+                            color: '#609966'
+                        }
                     }
+
                 },
+
                 scales: {
+
                     x: {
-                        ticks: { color: '#609966' },
-                        grid: { color: '#e7e7e7' }
-                    },
-                    y: {
-                        beginAtZero: true,
                         ticks: {
-                            color: '#609966',
-                            callback: value => 'Rp ' + value + ' Jt'
+                            color: '#609966'
                         },
-                        grid: { color: '#e7e7e7' }
+
+                        grid: {
+                            color: '#e7e7e7'
+                        }
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            color: '#609966',
+
+                            callback: function(value) {
+                                return 'Rp ' + Number(value).toLocaleString('id-ID');
+                            }
+                        },
+
+                        grid: {
+                            color: '#e7e7e7'
+                        }
                     }
                 }
             }
         });
     }
 
-    // ================================
-    // BAR CHART – Pengeluaran Berdasarkan Kategori
-    // ================================
+
+    // ======================================================
+    // BAR CHART - PENGELUARAN BERDASARKAN KATEGORI
+    // ======================================================
+
     const chartKategori = document.getElementById('chartPengeluaranKategori');
+
     if (chartKategori) {
+
         const ctxBar = chartKategori.getContext('2d');
 
         new Chart(ctxBar, {
+
             type: 'bar',
+
             data: {
-                labels: [
-                    'Pupuk Kimia',
-                    'Pupuk Organik',
-                    'Pestisida',
-                    'Benih',
-                    'Alat Pertanian'
-                ],
+
+                labels: labelKategori,
+
                 datasets: [{
-                    label: 'Pengeluaran (Rp)',
-                    data: [55000000, 32000000, 21000000, 15000000, 18000000],
+                    label: 'Nominal Pengeluaran',
+
+                    data: dataKategori,
+
                     backgroundColor: '#609966',
                     borderColor: '#4d7a52',
+
                     borderWidth: 1,
+
                     borderRadius: 6
                 }]
             },
+
             options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
                 plugins: {
-                    legend: { display: false }
+
+                    legend: {
+                        display: false
+                    }
+
                 },
+
                 scales: {
+
                     x: {
-                        ticks: { color: '#609966' },
-                        grid: { display: false }
-                    },
-                    y: {
-                        beginAtZero: true,
+
                         ticks: {
-                            color: '#609966',
-                            callback: value => 'Rp ' + value.toLocaleString()
+                            color: '#609966'
                         },
-                        grid: { color: '#e7e7e7' }
+
+                        grid: {
+                            display: false
+                        }
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+
+                            color: '#609966',
+
+                            callback: function(value) {
+                                return 'Rp ' + Number(value).toLocaleString('id-ID');
+                            }
+                        },
+
+                        grid: {
+                            color: '#e7e7e7'
+                        }
                     }
                 }
             }
         });
+    }
+
+
+    // ======================================================
+    // SHOW ENTRIES TABLE
+    // ======================================================
+
+    const showEntries = document.getElementById('showEntries');
+
+    if (showEntries) {
+
+        function updateTableRows() {
+
+            const value = parseInt(showEntries.value);
+
+            const rows = document.querySelectorAll('table tbody tr');
+
+            rows.forEach((row, index) => {
+
+                if (index < value) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+
+            });
+        }
+
+        showEntries.addEventListener('change', updateTableRows);
+
+        updateTableRows();
     }
 
 });

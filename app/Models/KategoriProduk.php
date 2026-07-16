@@ -11,6 +11,8 @@ class KategoriProduk extends Model
 
     protected $table = 'kategori_produk';
     protected $primaryKey = 'id_kategori';
+    protected $keyType = 'int';
+    public $incrementing = true;
     public $timestamps = false;
 
     protected $fillable = [

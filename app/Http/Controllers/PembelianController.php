@@ -4,179 +4,521 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Exception;
-use App\Models\Pembelian; // <---- Pastikan ini ada
+use App\Models\Pembelian;
 use App\Models\Supplier;
 
 class PembelianController extends Controller
 {
-
+    /* =========================
+    LIST DATA
+    ========================== */
 public function index(Request $request)
 {
-    $query = Pembelian::with(['supplier', 'detail']); // eager load relasi
+    $user = auth()->user();
 
-    // Filter berdasarkan supplier
+    if (!$user) {
+        abort(403, 'Unauthorized');
+    }
+
+    $role     = $user->role ?? null;
+    $idCabang = $user->id_cabang ?? null;
+
+    $limit = $request->get('limit', 10);
+
+    $query = Pembelian::with([
+    'supplier',
+    'cabang',
+    'detail'
+]);
+
+    // =========================
+    // FILTER ROLE ADMIN
+    // =========================
+    if ($role === 'Admin') {
+        if (!$idCabang) {
+            abort(403, 'Cabang tidak ditemukan');
+        }
+        $query->where('id_cabang', $idCabang);
+    }
+
+    // =========================
+    // FILTER SUPPLIER
+    // =========================
     if ($request->filled('supplier')) {
         $query->where('id_supplier', $request->supplier);
     }
 
-    // Filter berdasarkan tanggal pembelian
+    // =========================
+    // FILTER TANGGAL
+    // =========================
     if ($request->filled('tanggal')) {
         $query->whereDate('tgl_pembelian', $request->tanggal);
     }
 
-    // Limit jumlah data per halaman (default 10)
-    $limit = $request->input('limit', 10);
+    // =========================
+    // FILTER CABANG (SUPERADMIN)
+    // =========================
+    if ($role === 'Super Admin' && $request->filled('cabang')) {
+        $query->where('id_cabang', $request->cabang);
+    }
 
-    // Ambil data dengan urutan terbaru
-    $pembelian = $query->orderBy('tgl_pembelian', 'desc')->paginate($limit);
+    $pembelian = $query
+        ->orderByDesc('created_at')
+        ->paginate($limit)
+        ->appends($request->query());
 
-    // Data supplier untuk dropdown filter
-    $suppliers = Supplier::all();
+    $suppliers = Supplier::orderBy('nama_supplier')->get();
 
-    // Kirim data ke view
-    return view('superadmin.pembelian.index', compact('pembelian', 'suppliers'));
+   
+    $cabang = DB::table('cabang')->get();
+
+    $view = ($role === 'Super Admin')
+    ? 'superadmin.pembelian.index'
+    : 'admin.pembelian.index';
+
+    return view($view, compact(
+        'pembelian',
+        'suppliers',
+        'cabang'
+    ));
 }
 
-
+    /* =========================
+    CREATE FORM
+    ========================== */
     public function create()
     {
-        $suppliers = DB::table('supplier')->get();
-        $produk = DB::table('produk')->get(); // DITAMBAH agar view punya data produk
+        $user = auth()->user();
 
-        return view('superadmin.pembelian.create', compact('suppliers', 'produk'));
-    }
-
-    public function destroy($id)
-{
-    DB::beginTransaction();
-
-    try {
-        // Ambil data pembelian beserta detailnya
-        $pembelian = Pembelian::with('detail')->findOrFail($id);
-
-        // Kembalikan stok produk sesuai jumlah pembelian sebelum hapus
-        foreach ($pembelian->detail as $detail) {
-            DB::table('produk')
-                ->where('id_produk', $detail->id_produk)
-                ->decrement('stok', $detail->jumlah);
+        if (!$user) {
+            abort(403, 'Unauthorized');
         }
 
-        // Hapus detail pembelian
-        DB::table('detail_pembelian')->where('id_pembelian', $id)->delete();
+        $suppliers = Supplier::orderBy('nama_supplier')->get();
+        $produk = collect();
 
-        // Hapus pembelian
-        $pembelian->delete();
+        $kodeTransaksi = $this->generateKodeTransaksi();
 
-        DB::commit();
+        if ($user->role === 'Super Admin') {
+            $cabang = DB::table('cabang')->get();
 
-        return redirect()->route('superadmin.pembelian.index')
-            ->with('success', 'Transaksi pembelian berhasil dihapus.');
-    } catch (Exception $e) {
-        DB::rollBack();
+            return view('superadmin.pembelian.create', compact('suppliers', 'cabang', 'produk', 'kodeTransaksi'));
+        }
 
-        Log::error("Gagal menghapus pembelian: " . $e->getMessage());
-
-        return redirect()->route('superadmin.pembelian.index')
-            ->with('error', 'Gagal menghapus transaksi pembelian: ' . $e->getMessage());
+        return view('admin.pembelian.create', compact('suppliers', 'produk', 'kodeTransaksi'));
     }
+
+    /* =========================
+    GENERATE KODE TRANSAKSI (PREVIEW)
+    ========================== */
+    private function generateKodeTransaksi()
+    {
+        $tanggal = now()->format('ymd');
+        $count = Pembelian::whereDate('created_at', now())->count() + 1;
+
+        return 'PB-' . $tanggal . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
+    }
+
+/* =========================
+   PRODUK BERDASARKAN SUPPLIER
+========================== */
+public function getProdukBySupplier(int $id_supplier)
+{
+    $produk = DB::table('produk')
+        ->where('id_supplier', $id_supplier)
+        ->orderBy('nama_produk')
+        ->get();
+
+    return response()->json($produk);
 }
 
+    /* =========================
+       DETAIL
+    ========================== */
+    public function show($id)
+    {
+        try {
+            $pembelian = Pembelian::with([
+                'supplier',
+                'detail.produk',
+                'returPembelian' => function ($q) {
+                    $q->orderByDesc('id_retur');
+                }
+            ])
+            ->where('id_pembelian', $id)
+            ->first();
 
+            if (!$pembelian) {
+                return response()->json(['error' => 'Data tidak ditemukan'], 404);
+            }
+
+            $response = [
+                'kode_transaksi' => $pembelian->kode_transaksi,
+                'tgl_pembelian'  => $pembelian->tgl_pembelian,
+                'supplier'       => optional($pembelian->supplier)->nama_supplier,
+                'total'          => $pembelian->total_bayar,
+                'detail'         => [],
+                'retur'          => []
+            ];
+
+            foreach ($pembelian->detail as $d) {
+                $response['detail'][] = [
+                    'id_produk'   => $d->id_produk,
+                    'kode_produk' => optional($d->produk)->kode_produk,
+                    'nama_produk' => optional($d->produk)->nama_produk,
+                    'jumlah'      => $d->jumlah,
+                    'harga'       => $d->harga_beli,
+                    'subtotal'    => $d->subtotal,
+                ];
+            }
+            
+            foreach ($pembelian->returPembelian as $r) {
+
+                $response['retur'][] = [
+                    'id_retur'      => $r->id_retur,
+                    'tanggal_retur' => $r->tanggal_retur,
+                    'total_retur'   => $r->total_retur,
+                    'status'        => $r->status,
+                    'keterangan'    => $r->keterangan,
+                ];
+
+            }
+
+            return response()->json($response);
+
+        } catch (Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+    
+
+    /* =========================
+    STORE
+    ========================== */
     public function store(Request $request)
     {
-        // ============================
-        // VALIDASI INPUT
-        // ============================
-        $validated = $request->validate([
-            'kode_transaksi' => 'required|string|unique:pembelian,kode_transaksi',
-            'tgl_transaksi' => 'required|date',
-            'supplier' => 'required|exists:supplier,id_supplier',
-            'catatan_transaksi' => 'nullable|string',
+        $user = auth()->user();
 
-            'produk' => 'required|array|min:1',
-            'produk.*.kode' => 'required|string|max:50',
-            'produk.*.jumlah' => 'required|integer|min:1',
-            'produk.*.harga_beli' => 'required|numeric|min:0',
+        if (!$user) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'User tidak login'
+            ], 401);
+        }
+
+        $validated = $request->validate([
+            'tgl_transaksi'        => 'required|date',
+            'supplier'              => 'required|exists:supplier,id_supplier',
+            'produk'                => 'required|array|min:1',
+            'produk.*.kode'         => 'required|string',
+            'produk.*.jumlah'       => 'required|integer|min:1',
+            'produk.*.harga_beli'   => 'required|numeric|min:0',
+
+            'id_cabang' => ($user->role ?? null) == 'Super Admin'
+                ? 'required|exists:cabang,id_cabang'
+                : 'nullable'
         ]);
 
         DB::beginTransaction();
 
         try {
-            // ============================
-            // HITUNG TOTAL BAYAR
-            // ============================
-            $totalBayar = collect($validated['produk'])
-                ->sum(fn($item) => $item['jumlah'] * $item['harga_beli']);
 
-            // ============================
-            // SIMPAN HEADER PEMBELIAN
-            // ============================
+            $idUser = auth()->id();
+            $role = $user->role ?? null;
+            $idCabangUser = $user->id_cabang ?? null;
+
+            $idCabang = ($role === 'Super Admin')
+                ? ($validated['id_cabang'] ?? null)
+                : $idCabangUser;
+
+            if (!$idUser) {
+                throw new Exception("User tidak valid");
+            }
+
+            if (!$idCabang) {
+                throw new Exception("Cabang tidak ditemukan");
+            }
+
+            // ===============================
+            // GENERATE KODE TRANSAKSI FINAL
+            // Dikunci (lockForUpdate) supaya aman dari duplikat
+            // saat ada input bersamaan dari user lain
+            // ===============================
+            $tanggal = now()->format('ymd');
+
+            $lastKode = DB::table('pembelian')
+                ->whereDate('created_at', now())
+                ->lockForUpdate()
+                ->orderByDesc('id_pembelian')
+                ->value('kode_transaksi');
+
+            $lastNumber = $lastKode ? (int) substr($lastKode, -4) : 0;
+            $kodeTransaksi = 'PB-' . $tanggal . '-' . str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+
+            // hitung total
+            $total = collect($validated['produk'])
+                ->sum(fn($i) => $i['jumlah'] * $i['harga_beli']);
+
+            // insert header
             $idPembelian = DB::table('pembelian')->insertGetId([
-                'kode_transaksi' => $validated['kode_transaksi'],
-                'tgl_pembelian' => $validated['tgl_transaksi'],
-                'id_supplier' => $validated['supplier'],
-                'catatan' => $validated['catatan_transaksi'] ?? null,
-                'total_bayar' => $totalBayar,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'kode_transaksi' => $kodeTransaksi,
+                'tgl_pembelian'  => $validated['tgl_transaksi'],
+                'id_supplier'    => $validated['supplier'],
+                'id_user'        => $idUser,
+                'id_cabang'      => $idCabang,
+                'total_bayar'    => $total,
+                'created_at'     => now(),
+                'updated_at'     => now(),
             ]);
 
-            $detailPembelian = [];
+            $detail = [];
 
-            // ============================
-            // SIMPAN DETAIL + UPDATE STOK
-            // ============================
             foreach ($validated['produk'] as $item) {
 
-                // Ambil produk berdasarkan kode
                 $produk = DB::table('produk')
                     ->where('kode_produk', $item['kode'])
                     ->first();
 
                 if (!$produk) {
-                    throw new Exception("Produk dengan kode {$item['kode']} tidak ditemukan.");
+                    throw new Exception("Produk tidak ditemukan: " . $item['kode']);
                 }
 
-                $detailPembelian[] = [
+                $subtotal = $item['jumlah'] * $item['harga_beli'];
+
+                $detail[] = [
                     'id_pembelian' => $idPembelian,
-                    'id_produk' => $produk->id_produk,
-                    'kode_produk' => $produk->kode_produk, // <--- WAJIB
-                    'jumlah' => $item['jumlah'],
-                    'harga_beli' => $item['harga_beli'],
-                    'subtotal' => $item['jumlah'] * $item['harga_beli'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
+                    'id_produk'    => $produk->id_produk,
+                    'jumlah'       => $item['jumlah'],
+                    'harga_beli'   => $item['harga_beli'],
+                    'subtotal'     => $subtotal,
                 ];
 
-
-                // Update stok produk
-                DB::table('produk')
+                // ===============================
+                // STOK CABANG
+                // ===============================
+                $stok = DB::table('stok_cabang')
                     ->where('id_produk', $produk->id_produk)
-                    ->increment('stok', $item['jumlah']);
+                    ->where('id_cabang', $idCabang)
+                    ->first();
+
+                if ($stok) {
+                    DB::table('stok_cabang')
+                        ->where('id_stok', $stok->id_stok)
+                        ->update([
+                            'stok' => $stok->stok + $item['jumlah']
+                        ]);
+                } else {
+                    DB::table('stok_cabang')->insert([
+                        'id_produk'    => $produk->id_produk,
+                        'id_cabang'    => $idCabang,
+                        'stok'         => $item['jumlah'],
+                        'stok_minimum' => 0
+                    ]);
+                }
             }
 
-            DB::table('detail_pembelian')->insert($detailPembelian);
+            DB::table('detail_pembelian')->insert($detail);
 
             DB::commit();
 
             return response()->json([
-                'status' => 'success',
-                'message' => 'Transaksi pembelian berhasil disimpan!'
+                'status'         => 'success',
+                'message'        => 'Berhasil simpan',
+                'kode_transaksi' => $kodeTransaksi
             ]);
-        }
 
-        catch (Exception $e) {
+        } catch (Exception $e) {
             DB::rollBack();
 
-            // Log error lengkap
-            Log::error("Gagal menyimpan pembelian: " . $e->getMessage());
-
             return response()->json([
-                'status' => 'error',
-                'message' => 'Terjadi kesalahan: ' . $e->getMessage(),
+                'status'  => 'error',
+                'message' => $e->getMessage()
             ], 500);
         }
     }
+
+
+
+
+
+
+
+
+
+
+    /* =========================================================================================
+    UPDATE DAN DELETE
+    ============================================================================================ */
+
+    
+
+
+    /* =========================
+       EDIT
+    ========================== */
+    public function edit($id)
+    {
+        try {
+            $pembelian = Pembelian::with('detail.produk')
+                ->where('id_pembelian', $id)
+                ->first();
+
+            if (!$pembelian) {
+                return response()->json(['error' => 'Data tidak ditemukan'], 404);
+            }
+
+            $response = [
+                'id'             => $pembelian->id_pembelian,
+                'kode_transaksi' => $pembelian->kode_transaksi,
+                'tgl_pembelian'  => $pembelian->tgl_pembelian,
+                'supplier_id'    => $pembelian->id_supplier,
+                'detail'         => []
+            ];
+
+            foreach ($pembelian->detail as $d) {
+                $response['detail'][] = [
+                    'kode_produk' => optional($d->produk)->kode_produk,
+                    'nama_produk' => optional($d->produk)->nama_produk,
+                    'harga'       => $d->harga_beli,
+                    'jumlah'      => $d->jumlah,
+                ];
+            }
+
+            return response()->json($response);
+
+        } catch (Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /* =========================
+       DELETE
+    ========================== */
+    public function destroy($id)
+    {
+        DB::beginTransaction();
+
+        try {
+            $pembelian = Pembelian::with('detail')->find($id);
+
+            if (!$pembelian) {
+                return response()->json(['status' => 'error'], 404);
+            }
+
+            $idCabang = $pembelian->id_cabang;
+
+            // 🔥 rollback stok cabang
+            foreach ($pembelian->detail as $d) {
+                DB::table('stok_cabang')
+                    ->where('id_produk', $d->id_produk)
+                    ->where('id_cabang', $idCabang)
+                    ->decrement('stok', $d->jumlah);
+            }
+
+            $pembelian->detail()->delete();
+            $pembelian->delete();
+
+            DB::commit();
+
+            return response()->json(['status' => 'success']);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json(['status' => 'error'], 500);
+        }
+    }
+
+    /* =========================
+       UPDATE
+    ========================== */
+    public function update(Request $request, $id)
+    {
+        DB::beginTransaction();
+
+        try {
+            $validated = $request->validate([
+                'tgl_pembelian'        => 'required|date',
+                'supplier_id'          => 'required|exists:supplier,id_supplier',
+                'produk'               => 'required|array|min:1',
+                'produk.*.kode_produk' => 'required|string',
+                'produk.*.jumlah'      => 'required|integer|min:1',
+                'produk.*.harga_beli'  => 'required|numeric|min:0',
+            ]);
+
+            $pembelian = Pembelian::with('detail')->find($id);
+
+            if (!$pembelian) {
+                return response()->json(['status' => 'error'], 404);
+            }
+
+            $idCabang = $pembelian->id_cabang;
+
+            //rollback stok lama
+            foreach ($pembelian->detail as $d) {
+                DB::table('stok_cabang')
+                    ->where('id_produk', $d->id_produk)
+                    ->where('id_cabang', $idCabang)
+                    ->decrement('stok', $d->jumlah);
+            }
+
+            $pembelian->detail()->delete();
+
+            $total = 0;
+            $detailBaru = [];
+
+            foreach ($validated['produk'] as $item) {
+
+                $produk = DB::table('produk')
+                    ->where('kode_produk', $item['kode_produk'])
+                    ->first();
+
+                if (!$produk) {
+                    throw new Exception("Produk tidak ditemukan");
+                }
+
+                $subtotal = $item['jumlah'] * $item['harga_beli'];
+                $total += $subtotal;
+
+                $detailBaru[] = [
+                    'id_pembelian' => $id,
+                    'id_produk'    => $produk->id_produk,
+                    'jumlah'       => $item['jumlah'],
+                    'harga_beli'   => $item['harga_beli'],
+                    'subtotal'     => $subtotal,
+                ];
+
+                DB::table('stok_cabang')
+                    ->updateOrInsert(
+                        [
+                            'id_produk' => $produk->id_produk,
+                            'id_cabang' => $idCabang
+                        ],
+                        [
+                            'stok' => DB::raw('stok + ' . $item['jumlah']),
+                            'stok_minimum' => 0
+                        ]
+                    );
+            }
+
+            DB::table('detail_pembelian')->insert($detailBaru);
+
+            $pembelian->update([
+                'tgl_pembelian' => $validated['tgl_pembelian'],
+                'id_supplier'   => $validated['supplier_id'],
+                'total_bayar'   => $total,
+            ]);
+
+            DB::commit();
+
+            return response()->json(['status' => 'success']);
+
+        } catch (Exception $e) {
+            DB::rollBack();
+            return response()->json(['status' => 'error'], 500);
+        }
+    }
+
+
+
 }
