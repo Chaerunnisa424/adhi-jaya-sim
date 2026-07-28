@@ -317,12 +317,12 @@ $(document).ready(function () {
                         data-nama="${p.nama_produk}"
                         data-harga="${p.harga_jual}"
                         data-stok="${p.stok}"
-                        data-stokminimum="${p.stok_minimum}">
-                        ${p.nama_produk}
+                        data-stokminimum="${p.stok_minimum}"
+                        data-barcode="${p.barcode ?? ''}">
+                        ${p.kode_produk} - ${p.nama_produk}
                     </option>
                 `;
             });
-
             $("#kode_produk").html(options).trigger('change');
         });
     });

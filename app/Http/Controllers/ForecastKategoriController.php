@@ -21,27 +21,24 @@ class ForecastKategoriController extends Controller
      */
     public function index()
     {
+        $kategoriModel = [
+            'Insektisida', 'Fungisida', 'Moluskisida',
+            'Rodentisida', 'Herbisida', 'Nutrisi'
+        ];
 
-       $kategoriList = KategoriProduk::orderBy(
-            'nama_kategori'
-        )->get();
+        $kategoriList = KategoriProduk::whereIn('nama_kategori', $kategoriModel)
+            ->orderBy('nama_kategori')
+            ->get();
 
-        $forecast = ForecastKategori::with(['kategori', 'cabang'])   // <-- tambahkan 'cabang'
-                ->orderBy(
-                    'id_forecast_kategori',
-                    'desc'
-                )
-                ->get();
+        $forecast = ForecastKategori::with(['kategori', 'cabang'])
+            ->orderBy('id_forecast_kategori', 'desc')
+            ->get();
 
         return view(
             'superadmin.analisis-permintaan',
-            compact(
-                'kategoriList',
-                'forecast'
-            )
+            compact('kategoriList', 'forecast')
         );
     }
-
 
     /**
      * =========================================
@@ -210,6 +207,10 @@ class ForecastKategoriController extends Controller
 
 
 
+
+
+
+    
 
 
 public function updateModel()

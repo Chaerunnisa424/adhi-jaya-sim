@@ -8,12 +8,12 @@ $(document).ready(function () {
     // KONFIGURASI STATUS RETUR
     // (satu sumber data, dipakai untuk dropdown & badge)
     // =========================
-    const STATUS_RETUR = {
-        menunggu: { label: "Menunggu", badge: "warning" },
-        diganti:  { label: "Diganti Barang", badge: "success" },
-        refund:   { label: "Refund", badge: "info" },
-        ditolak:  { label: "Ditolak", badge: "danger" }
-    };
+const STATUS_RETUR = {
+    menunggu:  { label: "Menunggu Supplier", badge: "warning" },
+    disetujui: { label: "Disetujui, Tunggu Barang", badge: "primary" },
+    diganti:   { label: "Diganti Barang", badge: "success" },
+    ditolak:   { label: "Ditolak", badge: "danger" }
+};
 
     function getStatusInfo(status) {
         return STATUS_RETUR[status] ?? { label: status ?? "-", badge: "secondary" };
@@ -319,30 +319,33 @@ $(document).ready(function () {
 
                     res.retur.forEach(function (item) {
 
-                        const disableSelect = item.status !== "menunggu" ? "disabled" : "";
+    const bisaUbah = item.status === "disetujui";
 
-                        retur += `
-                            <tr>
-                                <td>${item.id_retur}</td>
-                                <td>${item.tanggal_retur}</td>
-                                <td class="text-right">
-                                    Rp ${Number(item.total_retur).toLocaleString("id-ID")}
-                                </td>
-                                <td>
-                                    ${buildStatusBadge(item.status)}
-                                </td>
-                                <td>${item.keterangan ?? "-"}</td>
-                                <td>
-                                    <select
-                                        class="form-control form-control-sm status-retur"
-                                        data-id="${item.id_retur}"
-                                        ${disableSelect}>
-                                        ${buildStatusOptions(item.status)}
-                                    </select>
-                                </td>
-                            </tr>
-                        `;
-                    });
+    retur += `
+        <tr>
+            <td>${item.id_retur}</td>
+            <td>${item.tanggal_retur}</td>
+            <td class="text-right">
+                Rp ${Number(item.total_retur).toLocaleString("id-ID")}
+            </td>
+            <td>
+                ${buildStatusBadge(item.status)}
+            </td>
+            <td>${item.keterangan ?? "-"}</td>
+            <td>
+                ${bisaUbah ? `
+                    <select
+                        class="form-control form-control-sm status-retur"
+                        data-id="${item.id_retur}">
+                        <option value="">-- Pilih Aksi --</option>
+                        <option value="diganti">Diganti Barang</option>
+                        <option value="ditolak">Ditolak</option>
+                    </select>
+                ` : `<span class="text-muted small">Menunggu respons supplier</span>`}
+            </td>
+        </tr>
+    `;
+});
 
                 } else {
 
@@ -379,39 +382,40 @@ $(document).ready(function () {
     // =========================
     // UBAH STATUS RETUR
     // =========================
-    $(document).on("change", ".status-retur", function () {
+   $(document).on("change", ".status-retur", function () {
 
-        const select = $(this);
-        const idRetur = select.data("id");
-        const status = select.val();
-        const row = select.closest("tr");
-        const info = getStatusInfo(status);
+    const select = $(this);
+    const idRetur = select.data("id");
+    const status = select.val();
 
-        $.ajax({
-            url: "/admin/pembelian/retur/" + idRetur + "/status",
-            type: "POST",
-            data: {
-                _token: $('meta[name="csrf-token"]').attr("content"),
-                status: status
-            },
-            success: function () {
+    if (!status) return; // user belum pilih aksi, jangan kirim request
 
-                row.find(".badge")
-                    .removeClass("badge-secondary badge-warning badge-success badge-info badge-danger")
-                    .addClass("badge-" + info.badge)
-                    .text(info.label);
+    const row = select.closest("tr");
+    const info = getStatusInfo(status);
 
-                // kalau status bukan "menunggu" lagi, kunci dropdown biar gak diubah-ubah terus
-                if (status !== "menunggu") {
-                    select.prop("disabled", true);
-                }
+    $.ajax({
+        url: "/admin/pembelian/retur/" + idRetur + "/status",
+        type: "POST",
+        data: {
+            _token: $('meta[name="csrf-token"]').attr("content"),
+            status: status
+        },
+        success: function () {
 
-                Swal.fire("Berhasil", "Status berhasil diperbarui", "success");
-            },
-            error: function () {
-                Swal.fire("Gagal", "Status gagal diperbarui", "error");
-            }
-        });
+            row.find(".badge")
+                .removeClass("badge-secondary badge-warning badge-primary badge-success badge-info badge-danger")
+                .addClass("badge-" + info.badge)
+                .text(info.label);
+
+            select.prop("disabled", true); // sekali diubah, kunci (sudah bukan 'disetujui' lagi)
+
+            Swal.fire("Berhasil", "Status berhasil diperbarui", "success");
+        },
+        error: function (xhr) {
+            const msg = xhr.responseJSON?.message ?? "Status gagal diperbarui";
+            Swal.fire("Gagal", msg, "error");
+        }
     });
+});
 
 });

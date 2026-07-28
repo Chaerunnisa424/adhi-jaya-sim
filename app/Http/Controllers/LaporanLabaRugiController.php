@@ -56,29 +56,10 @@ class LaporanLabaRugiController extends Controller
         $totalPengeluaran = (clone $pengeluaranQuery)->sum('nominal');
 
         // ======================================================
-        // LABA KOTOR
+        // LABA KOTOR (TOTAL PERIODE) — pakai helper
         // ======================================================
 
-        $labaKotorQuery = DB::table('detail_penjualan')
-            ->join('penjualan', 'detail_penjualan.id_penjualan', '=', 'penjualan.id_penjualan')
-            ->join('produk', 'detail_penjualan.id_produk', '=', 'produk.id_produk');
-
-        $this->applyFilterTanggal($labaKotorQuery, $tanggalAwal, $tanggalAkhir, 'penjualan.tgl_penjualan');
-
-        if ($cabangId) {
-            $labaKotorQuery->where('penjualan.id_cabang', $cabangId);
-        }
-
-        $labaKotor = $labaKotorQuery
-            ->selectRaw('
-                SUM(
-                    (detail_penjualan.harga_jual - produk.harga_beli)
-                    * detail_penjualan.jumlah
-                ) as laba
-            ')
-            ->value('laba');
-
-        $labaKotor = $labaKotor ?? 0;
+        $labaKotor = $this->hitungLabaKotor(null, null, $cabangId, $tanggalAwal, $tanggalAkhir);
 
         // ======================================================
         // LABA BERSIH
@@ -87,7 +68,8 @@ class LaporanLabaRugiController extends Controller
         $labaBersih = $labaKotor - $totalPengeluaran;
 
         // ======================================================
-        // KATEGORI TERBESAR
+        // KATEGORI PENGELUARAN TERBESAR
+        // (dari tabel pengeluaran, BUKAN kategori produk terlaris)
         // ======================================================
 
         $kategoriTerbesar = DB::table('pengeluaran')
@@ -132,19 +114,6 @@ class LaporanLabaRugiController extends Controller
 
             $penjualan = $penjualan->sum('total_bayar');
 
-            // PEMBELIAN
-            $pembelian = DB::table('pembelian')
-                ->whereYear('tgl_pembelian', $tahunLoop)
-                ->whereMonth('tgl_pembelian', $bulanLoop);
-
-            $this->applyFilterTanggal($pembelian, $tanggalAwal, $tanggalAkhir, 'tgl_pembelian');
-
-            if ($cabangId) {
-                $pembelian->where('id_cabang', $cabangId);
-            }
-
-            $pembelian = $pembelian->sum('total_bayar');
-
             // PENGELUARAN
             $pengeluaran = DB::table('pengeluaran')
                 ->whereYear('tgl_pengeluaran', $tahunLoop)
@@ -158,29 +127,8 @@ class LaporanLabaRugiController extends Controller
 
             $pengeluaran = $pengeluaran->sum('nominal');
 
-            // LABA KOTOR BULANAN
-            $labaKotorBulanan = DB::table('detail_penjualan')
-                ->join('penjualan', 'detail_penjualan.id_penjualan', '=', 'penjualan.id_penjualan')
-                ->join('produk', 'detail_penjualan.id_produk', '=', 'produk.id_produk')
-                ->whereYear('penjualan.tgl_penjualan', $tahunLoop)
-                ->whereMonth('penjualan.tgl_penjualan', $bulanLoop);
-
-            $this->applyFilterTanggal($labaKotorBulanan, $tanggalAwal, $tanggalAkhir, 'penjualan.tgl_penjualan');
-
-            if ($cabangId) {
-                $labaKotorBulanan->where('penjualan.id_cabang', $cabangId);
-            }
-
-            $labaKotorBulanan = $labaKotorBulanan
-                ->selectRaw('
-                    SUM(
-                        (detail_penjualan.harga_jual - produk.harga_beli)
-                        * detail_penjualan.jumlah
-                    ) as laba
-                ')
-                ->value('laba');
-
-            $labaKotorBulanan = $labaKotorBulanan ?? 0;
+            // LABA KOTOR BULANAN — pakai helper
+            $labaKotorBulanan = $this->hitungLabaKotor($tahunLoop, $bulanLoop, $cabangId, $tanggalAwal, $tanggalAkhir);
 
             // =====================================
             // HARGA POKOK PENJUALAN (HPP)
@@ -262,58 +210,55 @@ class LaporanLabaRugiController extends Controller
         $laporanFiltered = array_values(array_filter($laporan, function ($item) {
 
             return $item['penjualan'] > 0 ||
-
                 $item['hpp'] > 0 ||
-
                 $item['laba_kotor'] > 0 ||
-
                 $item['laba_bersih'] != 0;
 
         }));
 
-// ======================================================
-// PAGINATION MANUAL UNTUK ARRAY (chart tetap pakai $laporan full)
-// ======================================================
+        // ======================================================
+        // PAGINATION MANUAL UNTUK ARRAY (chart tetap pakai $laporan full)
+        // ======================================================
 
-$limit = $request->get('limit', 10);
-$page  = $request->get('page', 1);
+        $limit = $request->get('limit', 10);
+        $page  = $request->get('page', 1);
 
-$perPage = ($limit === 'all')
-    ? max(count($laporanFiltered), 1)
-    : (int) $limit;
+        $perPage = ($limit === 'all')
+            ? max(count($laporanFiltered), 1)
+            : (int) $limit;
 
-$currentItems = array_slice($laporanFiltered, ($page - 1) * $perPage, $perPage);
+        $currentItems = array_slice($laporanFiltered, ($page - 1) * $perPage, $perPage);
 
-$laporanTable = new LengthAwarePaginator(
-    $currentItems,
-    count($laporanFiltered),
-    $perPage,
-    $page,
-    [
-        'path'  => $request->url(),
-        'query' => $request->query(),
-    ]
-);
+        $laporanTable = new LengthAwarePaginator(
+            $currentItems,
+            count($laporanFiltered),
+            $perPage,
+            $page,
+            [
+                'path'  => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
 
         return view(
-    'superadmin.laporan.Laporan-labarugi',
-    compact(
-        'cabang',
-        'totalPenjualan',
-        'totalPembelian',
-        'totalPengeluaran',
-        'labaKotor',
-        'labaBersih',
-        'kategoriTerbesar',
-        'laporan',
-        'laporanTable',
-        'chartLabels',
-        'chartLabaBersih',
-        'kategoriLabels',
-        'kategoriData',
-        'produkTop'
-    )
-);
+            'superadmin.laporan.Laporan-labarugi',
+            compact(
+                'cabang',
+                'totalPenjualan',
+                'totalPembelian',
+                'totalPengeluaran',
+                'labaKotor',
+                'labaBersih',
+                'kategoriTerbesar',
+                'laporan',
+                'laporanTable',
+                'chartLabels',
+                'chartLabaBersih',
+                'kategoriLabels',
+                'kategoriData',
+                'produkTop'
+            )
+        );
     }
 
     // =====================================
@@ -362,15 +307,16 @@ $laporanTable = new LengthAwarePaginator(
 
             $pengeluaran = $pengeluaran->sum('nominal');
 
-            $labaKotor  = $penjualan - $pembelian;
+            // LABA KOTOR — satu kali panggil lewat helper (tidak ada lagi duplikasi query)
+            $labaKotor  = $this->hitungLabaKotor($tahunLoop, $bulanLoop, $cabangId, $tanggalAwal, $tanggalAkhir);
             $labaBersih = $labaKotor - $pengeluaran;
 
             $laporan[] = [
                 'bulan'       => $rb['label'],
                 'penjualan'   => $penjualan,
-                'pembelian'   => $pembelian,
-                'pengeluaran' => $pengeluaran,
+                'pembelian'   => $pembelian,   // ditampilkan sebagai info saja, TIDAK dipakai untuk hitung laba
                 'laba_kotor'  => $labaKotor,
+                'pengeluaran' => $pengeluaran,
                 'laba_bersih' => $labaBersih,
             ];
         }
@@ -442,13 +388,17 @@ $laporanTable = new LengthAwarePaginator(
 
             $pengeluaran = $pengeluaran->sum('nominal');
 
+            // LABA KOTOR — sekarang konsisten dengan index() & exportPdf() (dulu salah pakai $penjualan - $pembelian)
+            $labaKotor  = $this->hitungLabaKotor($tahunLoop, $bulanLoop, $cabangId, $tanggalAwal, $tanggalAkhir);
+            $labaBersih = $labaKotor - $pengeluaran;
+
             $laporan[] = [
                 'bulan'       => $rb['label'],
                 'penjualan'   => $penjualan,
-                'pembelian'   => $pembelian,
-                'laba_kotor'  => $penjualan - $pembelian,
+                'pembelian'   => $pembelian,   // info saja, tidak dipakai hitung laba
+                'laba_kotor'  => $labaKotor,
                 'pengeluaran' => $pengeluaran,
-                'laba_bersih' => ($penjualan - $pembelian) - $pengeluaran,
+                'laba_bersih' => $labaBersih,
             ];
         }
 
@@ -469,6 +419,38 @@ $laporanTable = new LengthAwarePaginator(
             ),
             'laporan-laba-rugi.xlsx'
         );
+    }
+
+    // =====================================
+    // HELPER: HITUNG LABA KOTOR
+    // (SUM((harga_jual - harga_beli) * jumlah) dari detail_penjualan)
+    // Dipakai bersama oleh index(), exportPdf(), exportExcel()
+    // supaya rumus laba kotor selalu konsisten di semua tempat.
+    //
+    // $tahun/$bulan = null -> hitung untuk SELURUH periode filter (tidak dibatasi bulan tertentu)
+    // $tahun/$bulan diisi  -> hitung untuk bulan tertentu saja
+    // =====================================
+
+    private function hitungLabaKotor($tahun, $bulan, $cabangId, $tanggalAwal, $tanggalAkhir)
+    {
+        $query = DB::table('detail_penjualan')
+            ->join('penjualan', 'detail_penjualan.id_penjualan', '=', 'penjualan.id_penjualan')
+            ->join('produk', 'detail_penjualan.id_produk', '=', 'produk.id_produk');
+
+        if ($tahun !== null && $bulan !== null) {
+            $query->whereYear('penjualan.tgl_penjualan', $tahun)
+                  ->whereMonth('penjualan.tgl_penjualan', $bulan);
+        }
+
+        if ($cabangId) {
+            $query->where('penjualan.id_cabang', $cabangId);
+        }
+
+        $this->applyFilterTanggal($query, $tanggalAwal, $tanggalAkhir, 'penjualan.tgl_penjualan');
+
+        return $query
+            ->selectRaw('SUM((detail_penjualan.harga_jual - produk.harga_beli) * detail_penjualan.jumlah) as laba')
+            ->value('laba') ?? 0;
     }
 
     // =====================================

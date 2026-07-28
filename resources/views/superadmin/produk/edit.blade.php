@@ -308,236 +308,291 @@
 <div class="container-fluid">
 
     <!-- Page Heading -->
-   <!-- Page Heading -->
-<div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">
-        <i class="fas fa-edit mr-2"></i>
-        Edit Data Produk
-    </h1>
-</div>
-
-<div class="card shadow mb-4">
-
-    <div class="card-header py-3">
-        <h6 class="m-0 font-weight-bold text-primary">
-            <i class="fas fa-clipboard-list mr-2"></i>
-            Form Edit Produk
-        </h6>
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-edit mr-2"></i>
+            Edit Data Produk
+        </h1>
     </div>
 
-    <div class="card-body">
+    <div class="card shadow mb-4">
 
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-clipboard-list mr-2"></i>
+                Form Edit Produk
+            </h6>
+        </div>
 
-        <form action="{{ route('superadmin.produk.update', $produk->id_produk) }}"
-              method="POST">
+        <div class="card-body">
 
-            @csrf
-            @method('PUT')
-
-            <!-- Nama Produk & Kode Produk -->
-            <div class="row">
-
-                <div class="col-md-6 mb-3">
-
-                    <label>
-                        <i class="fas fa-tag mr-1 text-primary"></i>
-                        Nama Produk
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           value="{{ $produk->nama_produk }}"
-                           readonly>
-
-                    <input type="hidden"
-                           name="nama_produk"
-                           value="{{ $produk->nama_produk }}">
-
-                </div>
-
-                <div class="col-md-6 mb-3">
-
-                    <label>
-                        <i class="fas fa-barcode mr-1 text-primary"></i>
-                        Kode Produk
-                    </label>
-
-                    <input type="text"
-                           class="form-control"
-                           value="{{ $produk->kode_produk }}"
-                           readonly>
-
-                    <input type="hidden"
-                           name="kode_produk"
-                           value="{{ $produk->kode_produk }}">
-
-                </div>
-
-            </div>
-
-            <!-- Supplier & Kategori -->
-            <div class="row">
-
-                <div class="col-md-6 mb-3">
-
-                    <label>
-                        <i class="fas fa-truck mr-1 text-primary"></i>
-                        Supplier
-                    </label>
-
-                    {{-- <select name="id_supplier"
-                            class="form-control"
-                            required>
-
-                        @foreach ($supplier as $s)
-                            <option value="{{ $s->id_supplier }}"
-                                {{ old('id_supplier', $produk->id_supplier) == $s->id_supplier ? 'selected' : '' }}>
-                                {{ $s->nama_supplier }}
-                            </option>
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
                         @endforeach
+                    </ul>
+                </div>
+            @endif
 
-                    </select> --}}
-                    <input type="text"
-                        class="form-control"
-                        value="{{ $produk->supplier->nama_supplier }}"
-                        readonly>
+            <form action="{{ route('superadmin.produk.update', $produk->id_produk) }}"
+                  method="POST">
 
-                    <input type="hidden"
-                        name="id_supplier"
-                        value="{{ $produk->id_supplier }}">
+                @csrf
+                @method('PUT')
+
+                <!-- Nama Produk & Kode Produk -->
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <label>
+                            <i class="fas fa-tag mr-1 text-primary"></i>
+                            Nama Produk
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="{{ $produk->nama_produk }}"
+                               readonly>
+
+                        <input type="hidden"
+                               name="nama_produk"
+                               value="{{ $produk->nama_produk }}">
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label>
+                            <i class="fas fa-barcode mr-1 text-primary"></i>
+                            Kode Produk
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               value="{{ $produk->kode_produk }}"
+                               readonly>
+
+                        <input type="hidden"
+                               name="kode_produk"
+                               value="{{ $produk->kode_produk }}">
+
+                    </div>
 
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <!-- Barcode & Supplier -->
+                <div class="row">
 
-                    <label>
-                        <i class="fas fa-list-alt mr-1 text-primary"></i>
-                        Kategori
-                    </label>
+                    <div class="col-md-6 mb-3">
 
-                    {{-- <select name="id_kategori"
+                        <label>
+                            <i class="fas fa-qrcode mr-1 text-primary"></i>
+                            Barcode
+                        </label>
+
+                        <div class="input-group">
+                            <input type="text"
+                                   name="barcode"
+                                   id="barcode"
+                                   class="form-control"
+                                   value="{{ old('barcode', $produk->barcode) }}"
+                                   placeholder="Scan atau isi manual (opsional)">
+
+                            <div class="input-group-append">
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="btnScanBarcode">
+                                    <i class="fas fa-camera"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-muted">Kosongkan jika produk tidak punya barcode</small>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label>
+                            <i class="fas fa-truck mr-1 text-primary"></i>
+                            Supplier
+                        </label>
+
+                        <input type="text"
                             class="form-control"
-                            required>
+                            value="{{ $produk->supplier->nama_supplier }}"
+                            readonly>
 
-                        @foreach ($kategori as $k)
-                            <option value="{{ $k->id_kategori }}"
-                                {{ old('id_kategori', $produk->id_kategori) == $k->id_kategori ? 'selected' : '' }}>
-                                {{ $k->nama_kategori }}
-                            </option>
-                        @endforeach
+                        <input type="hidden"
+                            name="id_supplier"
+                            value="{{ $produk->id_supplier }}">
 
-                    </select> --}}
-
-                    <input type="text"
-                        class="form-control"
-                        value="{{ $produk->kategori->nama_kategori }}"
-                        readonly>
-
-                    <input type="hidden"
-                        name="id_kategori"
-                        value="{{ $produk->id_kategori }}">
+                    </div>
 
                 </div>
 
-            </div>
+                <!-- Kategori & Satuan -->
+                <div class="row">
 
-            <!-- Satuan -->
-            <div class="row">
+                    <div class="col-md-6 mb-3">
 
-                <div class="col-md-6 mb-3">
+                        <label>
+                            <i class="fas fa-list-alt mr-1 text-primary"></i>
+                            Kategori
+                        </label>
 
-                    <label>
-                        <i class="fas fa-balance-scale mr-1 text-primary"></i>
-                        Satuan
-                    </label>
+                        <input type="text"
+                            class="form-control"
+                            value="{{ $produk->kategori->nama_kategori }}"
+                            readonly>
 
-                    <input type="text"
-                        class="form-control"
-                        value="{{ optional($satuan->firstWhere('id_satuan', $produk->id_satuan))->nama_satuan }}"
-                        readonly>
+                        <input type="hidden"
+                            name="id_kategori"
+                            value="{{ $produk->id_kategori }}">
 
-                    <input type="hidden"
-                        name="id_satuan"
-                        value="{{ $produk->id_satuan }}">
+                    </div>
 
-                </div>
+                    <div class="col-md-6 mb-3">
 
-            </div>
+                        <label>
+                            <i class="fas fa-balance-scale mr-1 text-primary"></i>
+                            Satuan
+                        </label>
 
-            <!-- Harga -->
-            <div class="row">
+                        <input type="text"
+                            class="form-control"
+                            value="{{ optional($satuan->firstWhere('id_satuan', $produk->id_satuan))->nama_satuan }}"
+                            readonly>
 
-                <div class="col-md-6 mb-3">
+                        <input type="hidden"
+                            name="id_satuan"
+                            value="{{ $produk->id_satuan }}">
 
-                    <label>
-                        <i class="fas fa-money-bill-wave mr-1 text-primary"></i>
-                        Harga Beli (Rp)
-                    </label>
-
-                    <input type="number"
-                           name="harga_beli"
-                           class="form-control"
-                           value="{{ old('harga_beli', $produk->harga_beli) }}"
-                           required>
+                    </div>
 
                 </div>
 
-                <div class="col-md-6 mb-3">
+                <!-- Harga -->
+                <div class="row">
 
-                    <label>
-                        <i class="fas fa-tags mr-1 text-primary"></i>
-                        Harga Jual (Rp)
-                    </label>
+                    <div class="col-md-6 mb-3">
 
-                    <input type="number"
-                           name="harga_jual"
-                           class="form-control"
-                           value="{{ old('harga_jual', $produk->harga_jual) }}"
-                           required>
+                        <label>
+                            <i class="fas fa-money-bill-wave mr-1 text-primary"></i>
+                            Harga Beli (Rp)
+                        </label>
+
+                        <input type="number"
+                               name="harga_beli"
+                               class="form-control"
+                               value="{{ old('harga_beli', $produk->harga_beli) }}"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                        <label>
+                            <i class="fas fa-tags mr-1 text-primary"></i>
+                            Harga Jual (Rp)
+                        </label>
+
+                        <input type="number"
+                               name="harga_jual"
+                               class="form-control"
+                               value="{{ old('harga_jual', $produk->harga_jual) }}"
+                               required>
+
+                    </div>
 
                 </div>
 
-            </div>
+                <hr>
 
-            <hr>
+                <div class="mt-3">
 
-            <div class="mt-3">
+                    <a href="{{ route('superadmin.produk.index') }}"
+                       class="btn btn-secondary">
 
-                <a href="{{ route('superadmin.produk.index') }}"
-                   class="btn btn-secondary">
+                        <i class="fas fa-arrow-left mr-1"></i>
+                        Kembali
 
-                    <i class="fas fa-arrow-left mr-1"></i>
-                    Kembali
+                    </a>
 
-                </a>
+                    <button type="submit"
+                            class="btn btn-primary">
 
-                <button type="submit"
-                        class="btn btn-primary">
+                        <i class="fas fa-save mr-1"></i>
+                        Update
 
-                    <i class="fas fa-save mr-1"></i>
-                    Update
+                    </button>
 
-                </button>
+                </div>
 
-            </div>
+            </form>
 
-        </form>
+        </div>
 
     </div>
-
-</div>
 
 </div>
 <!-- End of Main Content -->
+
+<!-- MODAL SCAN BARCODE -->
+<div class="modal fade" id="modalScanBarcode" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Scan Barcode Produk</h5>
+                <button type="button" class="close text-white" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="readerBarcode" style="width: 100%;"></div>
+                <p class="text-muted text-center mt-2 mb-0">
+                    Arahkan kamera ke barcode kemasan produk
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    let html5QrCode;
+
+    document.getElementById('btnScanBarcode').addEventListener('click', function () {
+        $('#modalScanBarcode').modal('show');
+    });
+
+    $('#modalScanBarcode').on('shown.bs.modal', function () {
+        html5QrCode = new Html5Qrcode("readerBarcode");
+        html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 250, height: 120 } },
+            function (decodedText) {
+                document.getElementById('barcode').value = decodedText;
+                html5QrCode.stop().then(() => {
+                    $('#modalScanBarcode').modal('hide');
+                });
+            },
+            function () { /* scan gagal per-frame, biarkan lanjut coba */ }
+        ).catch(function (err) {
+            alert('Tidak bisa mengakses kamera: ' + err);
+        });
+    });
+
+    $('#modalScanBarcode').on('hidden.bs.modal', function () {
+        if (html5QrCode) {
+            html5QrCode.stop().catch(() => {});
+        }
+    });
+});
+</script>
 
 
 

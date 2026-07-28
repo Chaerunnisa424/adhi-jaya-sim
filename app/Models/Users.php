@@ -23,6 +23,7 @@ class Users extends Authenticatable
         'nama_lengkap',
         'role',
         'id_cabang',
+        'id_supplier',
     ];
 
     protected $hidden = [
@@ -37,5 +38,10 @@ class Users extends Authenticatable
     public function cabang()
     {
         return $this->belongsTo(Cabang::class, 'id_cabang');
+    }
+
+    public function supplierData()
+    {
+        return $this->belongsTo(Supplier::class, 'id_supplier');
     }
 }

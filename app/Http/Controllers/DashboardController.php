@@ -595,4 +595,90 @@ class DashboardController extends Controller
             'jumlahTransaksi'
         ));
     }
+
+
+    // =========================
+    // DASHBOARD SUPPLIER
+    // =========================
+    public function supplier()
+    {
+        $user = auth()->user();
+        $idSupplier = $user->id_supplier;
+
+        $now = now();
+
+        // =========================
+        // TOTAL CARD PO
+        // =========================
+
+        $totalPo = DB::table('purchase_order')
+            ->where('id_supplier', $idSupplier)
+            ->count();
+
+        $poMenunggu = DB::table('purchase_order')
+            ->where('id_supplier', $idSupplier)
+            ->where('status', 'Menunggu Konfirmasi')
+            ->count();
+
+        $poDiterima = DB::table('purchase_order')
+            ->where('id_supplier', $idSupplier)
+            ->where('status', 'Diterima')
+            ->count();
+
+        $poDitolak = DB::table('purchase_order')
+            ->where('id_supplier', $idSupplier)
+            ->where('status', 'Ditolak')
+            ->count();
+
+        // =========================
+        // TOTAL NILAI PO BULAN INI (yang sudah Diterima)
+        // =========================
+
+        $totalNilaiPoBulanIni = DB::table('purchase_order')
+            ->where('id_supplier', $idSupplier)
+            ->where('status', 'Diterima')
+            ->whereMonth('tgl_konfirmasi', $now->month)
+            ->whereYear('tgl_konfirmasi', $now->year)
+            ->sum('total_po');
+
+        // =========================
+        // PRODUK PALING SERING DIPESAN (dari PO yang Diterima)
+        // =========================
+
+        $produkPalingSeringDipesan = DB::table('detail_purchase_order as dpo')
+            ->join('purchase_order as po', 'po.id_po', '=', 'dpo.id_po')
+            ->join('produk', 'produk.id_produk', '=', 'dpo.id_produk')
+            ->where('po.id_supplier', $idSupplier)
+            ->where('po.status', 'Diterima')
+            ->select(
+                'produk.nama_produk',
+                DB::raw('SUM(dpo.jumlah) as total_dipesan')
+            )
+            ->groupBy('produk.nama_produk')
+            ->orderByDesc('total_dipesan')
+            ->limit(5)
+            ->get();
+
+        // =========================
+        // PO TERBARU (5 terakhir, semua status)
+        // =========================
+
+        $poTerbaru = DB::table('purchase_order as po')
+            ->join('cabang', 'cabang.id_cabang', '=', 'po.id_cabang')
+            ->select('po.*', 'cabang.nama_cabang')
+            ->where('po.id_supplier', $idSupplier)
+            ->orderByDesc('po.created_at')
+            ->limit(5)
+            ->get();
+
+        return view('supplier.dashboard', compact(
+            'totalPo',
+            'poMenunggu',
+            'poDiterima',
+            'poDitolak',
+            'totalNilaiPoBulanIni',
+            'produkPalingSeringDipesan',
+            'poTerbaru'
+        ));
+    }
 }

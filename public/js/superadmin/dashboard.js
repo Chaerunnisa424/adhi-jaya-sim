@@ -34,19 +34,31 @@ function createChart(canvasId, dataset, labelText, titleText) {
         i.total_terjual ?? i.total_laba
     );
 
+    // 🔥 palet warna sama seperti chart kanan biar konsisten
+    const warna = ['#40513B', '#506649', '#558049', '#9DC08B', '#B0CE88'];
+
+    // bikin gradient per-bar biar ga flat
+    const canvasCtx = ctx.getContext('2d');
+    const backgroundColors = values.map((_, index) => {
+        const baseColor = warna[index % warna.length];
+        const gradient = canvasCtx.createLinearGradient(0, 0, 0, 380);
+        gradient.addColorStop(0, baseColor);
+        gradient.addColorStop(1, hexToRgba(baseColor, 0.55));
+        return gradient;
+    });
+
     return new Chart(ctx, {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: labelsShort,
             datasets: [{
-                label: labelText, // 🔥 ini muncul di legend
+                label: labelText,
                 data: values,
-                tension: 0.35,
-                borderWidth: 3,
-                borderColor: '#609966', // hijau garis
-                backgroundColor: 'rgba(96,153,102,0.12)',
-                pointRadius: 4,
-                fill: true
+                backgroundColor: backgroundColors,
+                borderRadius: 8,
+                borderSkipped: false,
+                maxBarThickness: 42,
+                hoverBackgroundColor: warna.map(c => c) // solid saat hover
             }]
         },
 
@@ -54,31 +66,43 @@ function createChart(canvasId, dataset, labelText, titleText) {
             responsive: true,
             maintainAspectRatio: false,
 
+            animation: {
+                duration: 800,
+                easing: 'easeOutQuart'
+            },
+
             plugins: {
                 legend: {
-                    display: true, // 🔥 tampilkan "Jumlah Terjual"
+                    display: true,
                     labels: {
-                        color: '#609966'
+                        color: '#40513B',
+                        usePointStyle: true,
+                        pointStyle: 'rectRounded'
                     }
                 },
 
                 title: {
-                    display: true, // 🔥 JUDUL DI TENGAH ATAS CHART
+                    display: true,
                     text: titleText,
                     color: '#2f3e2f',
                     font: {
                         size: 16,
                         weight: 'bold'
-                    }
+                    },
+                    padding: { bottom: 16 }
                 },
 
                 tooltip: {
+                    backgroundColor: '#2f3e2f',
+                    padding: 10,
+                    cornerRadius: 8,
+                    titleFont: { weight: 'bold' },
                     callbacks: {
                         title: function (context) {
                             return labelsRaw[context[0].dataIndex];
                         },
                         label: function (context) {
-                            return 'Total: ' + context.parsed.y;
+                            return 'Total: ' + new Intl.NumberFormat('id-ID').format(context.parsed.y);
                         }
                     }
                 }
@@ -86,14 +110,25 @@ function createChart(canvasId, dataset, labelText, titleText) {
 
             scales: {
                 x: {
-                    grid: { display: false }
+                    grid: { display: false },
+                    ticks: { color: '#5a6b5a', font: { size: 11 } }
                 },
                 y: {
-                    beginAtZero: true
+                    beginAtZero: true,
+                    grid: { color: '#f0f4f0' },
+                    ticks: { color: '#5a6b5a' }
                 }
             }
         }
     });
+}
+
+// helper konversi hex ke rgba (untuk gradient)
+function hexToRgba(hex, alpha) {
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
 // =========================

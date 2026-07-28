@@ -2,9 +2,7 @@
 // GLOBAL
 // =======================================
 let daftarProduk = [];
-
-// ambil base url dari blade (WAJIB ADA di view)
-const BASE_URL = window.BASE_URL || '';
+let daftarProdukEdit = [];
 
 // =======================================
 // FORMAT RUPIAH
@@ -15,7 +13,7 @@ function formatRupiah(angka) {
 }
 
 // =======================================
-// UPDATE TABEL
+// UPDATE TABEL TAMBAH
 // =======================================
 function updateTabel() {
     const tbody = document.querySelector("#tabelTransaksi tbody");
@@ -37,7 +35,7 @@ function updateTabel() {
                 <td>${formatRupiah(subtotal)}</td>
                 <td>
                     <button class="btn btn-danger btn-sm" onclick="hapusItem(${index})">
-                        <i class="fas fa-trash"></i>
+                        <i class="fas fa-trash-alt"></i>
                     </button>
                 </td>
             </tr>
@@ -47,12 +45,58 @@ function updateTabel() {
     $("#totalBayar").text(formatRupiah(total));
 }
 
-// =======================================
-// HAPUS ITEM
-// =======================================
 function hapusItem(index) {
     daftarProduk.splice(index, 1);
     updateTabel();
+}
+
+// =======================================
+// RESET FORM SETELAH SIMPAN
+// Dipanggil setelah simpan sukses.
+// Tujuannya: TETAP di halaman create (tidak reload / redirect),
+// tapi form dikosongkan lagi supaya siap untuk transaksi berikutnya
+// dan tidak terjadi duplikat input (khususnya id_po dari PO).
+// =======================================
+function resetFormPembelian() {
+
+    // kosongkan daftar produk & tabel tambah
+    daftarProduk = [];
+    updateTabel();
+
+    // reset input header transaksi
+    $("#tgl_transaksi").val("");
+    $("#supplier").val("").trigger("change");
+    $("#catatan_transaksi").val("");
+    $("#kode_produk").html('<option value="">-- Pilih Produk --</option>').trigger('change');
+    $("#harga_beli").val("");
+    $("#jumlah").val("");
+
+    // PENTING: kosongkan id_po supaya submit berikutnya
+    // tidak ikut mengirim id_po yang sudah tercatat sebelumnya
+    if ($("#id_po").length) {
+        $("#id_po").val("");
+    }
+
+    // kalau ada blok info "Pembelian ini dari PO ..." di halaman, sembunyikan
+    if ($("#infoPrefillPO").length) {
+        $("#infoPrefillPO").addClass("d-none");
+    }
+
+    // minta kode transaksi preview yang baru dari server (GET halaman create),
+    // supaya nomor urut yang tampil tidak sama dengan kode yang barusan tersimpan.
+    // Kalau CREATE_URL belum didefinisikan di blade, baris ini otomatis di-skip.
+    if (typeof CREATE_URL !== "undefined") {
+        $.get(CREATE_URL)
+            .done(function (html) {
+                const kodeBaru = $(html).find("#kode_transaksi").val();
+                if (kodeBaru) {
+                    $("#kode_transaksi").val(kodeBaru);
+                }
+            })
+            .fail(function () {
+                // silent fail, tidak mempengaruhi validitas simpan berikutnya
+            });
+    }
 }
 
 // =======================================
@@ -60,150 +104,216 @@ function hapusItem(index) {
 // =======================================
 $(document).ready(function () {
 
-    console.log("pembelian.js loaded");
-
-    // ===================================
-    // AUTO HARGA
-    // ===================================
-    $("#kode_produk").on("change", function () {
-        const harga = $(this).find(':selected').data('harga');
-        $("#harga_beli").val(harga || 0);
-    });
-
-    // ===================================
-    // SUPPLIER CHANGE (INI FIX UTAMA)
-    // ===================================
-    $(document).on("change", "#supplier", function () {
+    // =========================
+    // FILTER PRODUK BERDASARKAN SUPPLIER
+    // =========================
+    $("#supplier").on("change", function () {
 
         let id_supplier = $(this).val();
 
-        console.log("SUPPLIER CHANGE:", id_supplier);
-
-        // reset
-        $("#kode_produk").html('<option>Loading...</option>');
-        $("#harga_beli").val("");
-        daftarProduk = [];
-        updateTabel();
+        $("#kode_produk").html(
+            '<option value="">Loading...</option>'
+        ).trigger('change');
 
         if (!id_supplier) {
-            $("#kode_produk").html('<option value="">-- Pilih Produk --</option>');
+
+            $("#kode_produk").html(
+                '<option value="">-- Pilih Produk --</option>'
+            ).trigger('change');
+
             return;
         }
 
+        // PENTING: pakai BASE_URL (didefinisikan per-role di blade:
+        // "/admin" untuk Admin, "/superadmin" untuk Super Admin),
+        // BUKAN di-hardcode ke satu role saja. Kalau di-hardcode,
+        // request dari role lain akan salah target route dan gagal,
+        // sehingga dropdown produk tidak pernah terisi.
         $.ajax({
             url: BASE_URL + '/pembelian/produk-supplier/' + id_supplier,
             type: 'GET',
 
             success: function (response) {
 
-                console.log("PRODUK RESPONSE:", response);
+                let option =
+                    '<option value="">-- Pilih Produk --</option>';
 
-                let option = '<option value="">-- Pilih Produk --</option>';
+                $.each(response, function (i, item) {
 
-                response.forEach(item => {
                     option += `
-                        <option value="${item.kode_produk}"
+                        <option
+                            value="${item.kode_produk}"
                             data-harga="${item.harga_beli}">
-                            ${item.nama_produk}
+                            ${item.kode_produk} - ${item.nama_produk}
                         </option>
                     `;
                 });
 
                 $("#kode_produk").html(option);
+
+                // PENTING: #kode_produk sudah di-init sebagai select2.
+                // Select2 membungkus <select> asli dan menyimpan cache
+                // tampilannya sendiri saat pertama kali di-init. Mengubah
+                // isi <select> asli lewat .html() TIDAK otomatis membuat
+                // select2 membaca ulang optionnya — makanya select2 tetap
+                // menampilkan "No results found" walau AJAX & <select>
+                // aslinya sudah berhasil terisi. .trigger('change') di
+                // sini memaksa select2 membaca ulang daftar option barunya.
+                $("#kode_produk").trigger('change');
+
+            },
+
+            error: function () {
+
+                alert("Gagal mengambil data produk");
+
+                $("#kode_produk").html(
+                    '<option value="">-- Pilih Produk --</option>'
+                ).trigger('change');
+
+            }
+        });
+
+    });
+
+    // =========================
+    // AUTO HARGA
+    // =========================
+    $("#kode_produk").on("change", function () {
+
+        const harga =
+            $(this)
+            .find(":selected")
+            .data("harga");
+
+        $("#harga_beli").val(harga || 0);
+
+    });
+
+    // =========================
+    // TAMBAH PRODUK
+    // =========================
+    $("#formTambahProduk").on("submit", function (e) {
+
+        e.preventDefault();
+
+        const kode =
+            $("#kode_produk").val();
+
+        const nama =
+            $("#kode_produk option:selected")
+            .text()
+            .split(" - ")[1];
+
+        const jumlah =
+            parseInt($("#jumlah").val());
+
+        const harga =
+            parseFloat($("#harga_beli").val());
+
+        if (!kode)
+            return alert("Pilih produk!");
+
+        if (!jumlah || jumlah < 1)
+            return alert("Jumlah tidak valid!");
+
+        if (isNaN(harga) || harga < 0)
+            return alert("Harga tidak valid!");
+
+        const index =
+            daftarProduk.findIndex(
+                item => item.kode === kode
+            );
+
+        if (index !== -1) {
+
+            daftarProduk[index].jumlah += jumlah;
+
+        } else {
+
+            daftarProduk.push({
+                kode,
+                nama,
+                jumlah,
+                harga
+            });
+
+        }
+
+        updateTabel();
+
+        this.reset();
+
+        $("#harga_beli").val("");
+
+    });
+
+
+    // =========================
+    // SIMPAN TRANSAKSI
+    // =========================
+    $("#btnSimpan").on("click", function () {
+
+        if (daftarProduk.length === 0) {
+            return alert("Tambahkan produk dulu!");
+        }
+
+        const payload = {
+            kode_transaksi: $("#kode_transaksi").val(),
+            tgl_transaksi: $("#tgl_transaksi").val(),
+            supplier: $("#supplier").val(),
+            catatan_transaksi: $("#catatan_transaksi").val(),
+            id_cabang: $("#id_cabang").val(),
+            id_po: $("#id_po").val() || null,   // pastikan ada input hidden #id_po di form
+            produk: daftarProduk.map(item => ({
+                kode: item.kode,
+                jumlah: item.jumlah,
+                harga_beli: item.harga
+            }))
+        };
+
+        $.ajax({
+            url: STORE_URL,
+            type: 'POST',
+            data: {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                kode_transaksi: payload.kode_transaksi,
+                tgl_transaksi: payload.tgl_transaksi,
+                supplier: payload.supplier,
+                id_cabang: payload.id_cabang,
+                id_po: payload.id_po,
+                produk: payload.produk
+            },
+
+            success: function (res) {
+                console.log(res);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Pembelian ' + (res.kode_transaksi ?? '') + ' berhasil disimpan.',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                resetFormPembelian();
             },
 
             error: function (xhr) {
-                console.log("ERROR AJAX:", xhr.responseText);
-                alert("Gagal ambil produk supplier");
+                console.error("ERROR:", xhr.responseText);
+
+                let msg = "Gagal simpan";
+                try {
+                    let res = JSON.parse(xhr.responseText);
+                    msg = res.message || msg;
+                } catch (e) {}
+
+                Swal.fire('Gagal', msg, 'error');
             }
         });
     });
 
-    // ===================================
-    // TAMBAH PRODUK
-    // ===================================
-    $("#formTambahProduk").on("submit", function (e) {
-        e.preventDefault();
-
-        const kode = $("#kode_produk").val();
-        const nama = $("#kode_produk option:selected").text();
-        const jumlah = parseInt($("#jumlah").val());
-        const harga = parseFloat($("#harga_beli").val());
-
-        if (!kode) return alert("Pilih produk!");
-        if (!jumlah || jumlah < 1) return alert("Jumlah tidak valid!");
-        if (isNaN(harga)) return alert("Harga tidak valid!");
-
-        const index = daftarProduk.findIndex(i => i.kode === kode);
-
-        if (index !== -1) {
-            daftarProduk[index].jumlah += jumlah;
-        } else {
-            daftarProduk.push({ kode, nama, jumlah, harga });
-        }
-
-        updateTabel();
-        this.reset();
-    });
-
-    
-
-    // ===================================
-    // SIMPAN
-    // ===================================
-    $("#btnSimpan").on("click", function () {
-
-    if (daftarProduk.length === 0) {
-        return alert("Tambahkan produk dulu!");
-    }
-
-    const payload = {
-        kode_transaksi: $("#kode_transaksi").val(),
-        tgl_transaksi: $("#tgl_transaksi").val(),
-        supplier: $("#supplier").val(),
-        catatan_transaksi: $("#catatan_transaksi").val(),
-        id_cabang: $("#id_cabang").val(),
-        produk: daftarProduk.map(i => ({
-            kode: i.kode,
-            jumlah: i.jumlah,
-            harga_beli: i.harga
-        }))
-    };
-    
-
-    $.ajax({
-        url: STORE_URL,
-        type: "POST",
-        dataType: "json",
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        data: payload,
-
-        success: function (res) {
-            console.log("SUCCESS:", res);
-            alert("Berhasil simpan!");
-            location.reload();
-        },
-
-        error: function (xhr) {
-            console.log("ERROR STATUS:", xhr.status);
-            console.log("ERROR RESPONSE:", xhr.responseText);
-
-            let msg = "Gagal simpan transaksi";
-
-            try {
-                const res = JSON.parse(xhr.responseText);
-                msg = res.message || msg;
-            } catch (e) {}
-
-            alert(msg);
-        }
-    });
-});
-});
-
-
+}); // <-- PENUTUP $(document).ready() — sebelumnya hilang
 
 
 // =======================================
@@ -257,20 +367,12 @@ $(document).on('click', '.btn-detail', function () {
                 htmlProduk += `
                     <tr>
                         <td>${item.kode_produk}</td>
-
-                        <td>
-                            ${item.nama_produk}
-                        </td>
-
-                        <td>
-                            ${item.jumlah}
-                        </td>
-
+                        <td>${item.nama_produk}</td>
+                        <td>${item.jumlah}</td>
                         <td>
                             Rp ${Number(item.harga)
                                 .toLocaleString('id-ID')}
                         </td>
-
                         <td>
                             Rp ${Number(item.subtotal)
                                 .toLocaleString('id-ID')}
@@ -283,11 +385,8 @@ $(document).on('click', '.btn-detail', function () {
 
             htmlProduk = `
                 <tr>
-                    <td colspan="5"
-                        class="text-center text-muted">
-
+                    <td colspan="5" class="text-center text-muted">
                         Tidak ada detail produk
-
                     </td>
                 </tr>
             `;
@@ -299,6 +398,13 @@ $(document).on('click', '.btn-detail', function () {
         // =========================
         // RIWAYAT RETUR
         // =========================
+        // NOTE: disamakan dengan alur di ReturPembelianController:
+        //   menunggu   -> menunggu keputusan supplier (tidak ada aksi admin)
+        //   disetujui  -> supplier sudah setuju kirim pengganti,
+        //                 admin bisa konfirmasi "Barang Sampai" (diganti)
+        //                 atau "Batalkan" (ditolak)
+        //   diganti    -> selesai, stok sudah masuk lagi
+        //   ditolak    -> retur batal / ditolak, stok sudah dikembalikan
         let htmlRetur = '';
 
         if (res.retur && res.retur.length > 0) {
@@ -311,17 +417,17 @@ $(document).on('click', '.btn-detail', function () {
 
                     case 'menunggu':
                         badge =
-                            '<span class="badge badge-warning">Menunggu</span>';
+                            '<span class="badge badge-warning">Menunggu Supplier</span>';
+                        break;
+
+                    case 'disetujui':
+                        badge =
+                            '<span class="badge badge-primary">Disetujui, Tunggu Barang</span>';
                         break;
 
                     case 'diganti':
                         badge =
-                            '<span class="badge badge-success">Diganti</span>';
-                        break;
-
-                    case 'refund':
-                        badge =
-                            '<span class="badge badge-info">Refund</span>';
+                            '<span class="badge badge-success">Selesai (Diganti)</span>';
                         break;
 
                     case 'ditolak':
@@ -333,73 +439,32 @@ $(document).on('click', '.btn-detail', function () {
                         badge = '-';
                 }
 
-                const disableSelect =
-                    item.status !== 'menunggu'
-                    ? 'disabled'
-                    : '';
+                let aksiRetur = '<span class="text-muted">-</span>';
+
+                if (item.status === 'disetujui') {
+                    aksiRetur = `
+                        <button class="btn btn-success btn-sm btn-konfirmasi-retur" data-id="${item.id_retur}">
+                            <i class="fas fa-check"></i> Barang Sampai
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm btn-batal-retur" data-id="${item.id_retur}">
+                            Batalkan
+                        </button>
+                    `;
+                } else if (item.status === 'menunggu') {
+                    aksiRetur = '<span class="text-muted small">Menunggu respons supplier</span>';
+                }
 
                 htmlRetur += `
                     <tr>
-
-                        <td>
-                            RTR-${item.id_retur}
-                        </td>
-
-                        <td>
-                            ${item.tanggal_retur}
-                        </td>
-
+                        <td>RTR-${item.id_retur}</td>
+                        <td>${item.tanggal_retur}</td>
                         <td>
                             Rp ${Number(item.total_retur)
                                 .toLocaleString('id-ID')}
                         </td>
-
-                        <td>
-                            ${badge}
-                        </td>
-
-                        <td>
-                            ${item.keterangan ?? '-'}
-                        </td>
-
-                        <td>
-
-                            <select
-                                class="form-control form-control-sm status-retur"
-                                data-id="${item.id_retur}"
-                                ${disableSelect}>
-
-                                <option value="menunggu"
-                                    ${item.status === 'menunggu'
-                                        ? 'selected'
-                                        : ''}>
-                                    Menunggu
-                                </option>
-
-                                <option value="diganti"
-                                    ${item.status === 'diganti'
-                                        ? 'selected'
-                                        : ''}>
-                                    Diganti Barang
-                                </option>
-
-                                <option value="refund"
-                                    ${item.status === 'refund'
-                                        ? 'selected'
-                                        : ''}>
-                                    Refund
-                                </option>
-
-                                <option value="ditolak"
-                                    ${item.status === 'ditolak'
-                                        ? 'selected'
-                                        : ''}>
-                                    Ditolak
-                                </option>
-                            </select>
-
-                        </td>
-
+                        <td>${badge}</td>
+                        <td>${item.keterangan ?? '-'}</td>
+                        <td>${aksiRetur}</td>
                     </tr>
                 `;
             });
@@ -408,11 +473,8 @@ $(document).on('click', '.btn-detail', function () {
 
             htmlRetur = `
                 <tr>
-                    <td colspan="6"
-                        class="text-center text-muted">
-
+                    <td colspan="6" class="text-center text-muted">
                         Belum ada retur
-
                     </td>
                 </tr>
             `;
@@ -442,80 +504,72 @@ $(document).on('click', '.btn-detail', function () {
 });
 
 
-
 // =======================================
-// UPDATE STATUS RETUR
+// UPDATE STATUS RETUR (tombol, bukan dropdown)
+// Cocok dengan ReturPembelianController@updateStatus
+// yang hanya menerima status: diganti | ditolak,
+// dan hanya boleh dari status 'disetujui'.
 // =======================================
-$(document).on(
-    'change',
-    '.status-retur',
-    function () {
+$(document).on('click', '.btn-konfirmasi-retur', function () {
 
-        let idRetur = $(this).data('id');
-        let status  = $(this).val();
+    let idRetur = $(this).data('id');
 
-        if (!confirm(
-            'Ubah status retur menjadi ' +
-            status +
-            ' ?'
-        )) {
-            return;
-        }
-
-        $.ajax({
-
-            url:
-                '/superadmin/pembelian/retur/' +
-                idRetur +
-                '/status',
-
-            type: 'POST',
-
-            data: {
-                _token:
-                    $('meta[name="csrf-token"]')
-                    .attr('content'),
-
-                status: status
-            },
-
-            success: function () {
-
-                alert(
-                    'Status retur berhasil diperbarui'
-                );
-
-                location.reload();
-            },
-
-            error: function (xhr) {
-
-                console.log(
-                    xhr.responseText
-                );
-
-                alert(
-                    'Gagal update status'
-                );
-            }
-        });
-
+    if (!confirm('Konfirmasi barang pengganti sudah sampai fisik di cabang? Stok akan otomatis nambah.')) {
+        return;
     }
-);
 
+    ubahStatusRetur(idRetur, 'diganti');
+});
 
+$(document).on('click', '.btn-batal-retur', function () {
 
+    let idRetur = $(this).data('id');
 
+    if (!confirm('Batalkan retur ini? Stok akan dikembalikan seperti retur ditolak.')) {
+        return;
+    }
 
+    ubahStatusRetur(idRetur, 'ditolak');
+});
 
+function ubahStatusRetur(idRetur, status) {
 
+    // PENTING: pakai BASE_URL dinamis (bukan hardcode "/superadmin"),
+    // supaya tombol konfirmasi/batal retur ini juga berfungsi
+    // saat dibuka dari halaman Admin.
+    $.ajax({
 
-// =====================================================================================================================
-// =====================================================================================================================
+        url: BASE_URL + '/retur/' + idRetur + '/status',
 
+        type: 'POST',
 
+        data: {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            status: status
+        },
 
+        success: function (res) {
 
+            alert(res.message ?? 'Status retur berhasil diperbarui');
+
+            location.reload();
+        },
+
+        error: function (xhr) {
+
+            console.log(xhr.responseText);
+
+            let msg = 'Gagal update status';
+
+            try {
+                const res = JSON.parse(xhr.responseText);
+                msg = res.message || msg;
+            } catch (e) {}
+
+            alert(msg);
+        }
+    });
+}
 
 
 // =======================================
@@ -569,14 +623,10 @@ $('#btnUpdatePembelian').on('click', function () {
     let detail = [];
 
     $('#tabelEditPembelian tbody tr').each(function () {
-        let produk = [];
-
-        $('#tabelEditPembelian tbody tr').each(function () {
-            produk.push({
-                kode_produk: $(this).find('td:eq(0)').text(),
-                jumlah: parseInt($(this).find('.qty').val()),
-                harga_beli: parseInt($(this).find('.qty').data('harga')) // 🔥 WAJIB
-            });
+        detail.push({
+            kode_produk: $(this).find('td:eq(0)').text(),
+            jumlah: parseInt($(this).find('.qty').val()),
+            harga_beli: parseInt($(this).find('.qty').data('harga'))
         });
     });
 
@@ -595,199 +645,6 @@ $('#btnUpdatePembelian').on('click', function () {
         },
         error: function () {
             Swal.fire('Gagal', 'Update gagal', 'error');
-        }
-    });
-});
-
-
-// =======================================
-// RETURN BUTTON (AMBIL DATA REAL)
-// =======================================
-$(document).on('click', '.btn-return', function (e) {
-    e.preventDefault();
-
-    let id = $(this).data('id');
-
-    $("#return_id_pembelian").val(id);
-
-    $.ajax({
-        url: BASE_URL + '/' + id,
-        type: "GET",
-        success: function (res) {
-
-            console.log("DETAIL RESPONSE:", res.detail);
-            document.activeElement.blur(); 
-
-            $("#return_kode_pembelian").val(res.kode_transaksi);
-            $("#return_tgl_pembelian").val(res.tgl_pembelian);
-            $("#return_supplier").val(res.supplier);
-
-            let html = '';
-
-            res.detail.forEach(item => {
-
-                let maxReturn = parseInt(item.jumlah) - parseInt(item.returned ?? 0);
-
-                html += `
-                <tr data-id="${parseInt(item.id_produk)}">
-                    <td>
-                        <input type="checkbox" class="pilih-return">
-                    </td>
-                    <td>${item.kode_produk}</td>
-                    <td>${item.nama_produk}</td>
-                    <td>${item.jumlah}</td>
-                    <td>${item.returned ?? 0}</td>
-                    <td>
-                        <input type="number"
-                            class="form-control qty-return"
-                            min="0"
-                            max="${maxReturn}"
-                            value="0"
-                            data-harga="${parseFloat(item.harga)}">
-                    </td>
-                    <td>Rp ${Number(item.harga).toLocaleString('id-ID')}</td>
-                    <td class="subtotal-return">Rp 0</td>
-                </tr>
-                `;
-            });
-
-            $("#tabelReturnPembelian tbody").html(html);
-            $("#totalReturnPembelian").text("Rp 0");
-
-            $("#modalReturnPembelian").modal('show');
-        },
-        error: function (xhr) {
-            console.log(xhr.responseText);
-            Swal.fire('Error', 'Gagal ambil data pembelian', 'error');
-        }
-    });
-});
-
-
-// =======================================
-// HITUNG SUBTOTAL + VALIDASI MAX
-// =======================================
-$(document).on('input', '.qty-return', function () {
-
-    let row = $(this).closest('tr');
-
-    let qty = parseInt($(this).val()) || 0;
-    let harga = parseInt($(this).data('harga'));
-    let max = parseInt($(this).attr('max'));
-
-    // 🔥 limit max
-    if (qty > max) {
-        qty = max;
-        $(this).val(max);
-    }
-
-    // 🔥 auto checkbox
-    if (qty > 0) {
-        row.find('.pilih-return').prop('checked', true);
-    } else {
-        row.find('.pilih-return').prop('checked', false);
-    }
-
-    // subtotal
-    let subtotal = qty * harga;
-
-    row.find('.subtotal-return')
-        .text("Rp " + subtotal.toLocaleString('id-ID'));
-
-    // total
-    let total = 0;
-
-    $('#tabelReturnPembelian tbody tr').each(function () {
-
-        let sub = $(this)
-            .find('.subtotal-return')
-            .text()
-            .replace(/[^0-9]/g, '');
-
-        total += parseInt(sub) || 0;
-    });
-
-    $("#totalReturnPembelian")
-        .text("Rp " + total.toLocaleString('id-ID'));
-});
-
-
-// =======================================
-// SIMPAN RETURN BUTTON 
-// =======================================
-
-
-$(document).on('click', '#btnSimpanReturnPembelian', function () {
-
-    let id_pembelian = $("#return_id_pembelian").val();
-    let tanggal = new Date().toISOString().slice(0, 10);
-    let keterangan = $("#return_alasan").val();
-
-    let produk = [];
-
-    $("#tabelReturnPembelian tbody tr").each(function () {
-
-        let row = $(this);
-
-        let checkbox = row.find('.pilih-return');
-        let qty = parseInt(row.find('.qty-return').val()) || 0;
-
-        // ambil id_produk dari TR (INI FIX UTAMA)
-        let id_produk_raw = row.attr('data-id');
-        let id_produk = parseInt(id_produk_raw);
-
-        // ambil harga
-        let harga = parseFloat(row.find('.qty-return').data('harga'));
-
-        // DEBUG (hapus nanti kalau sudah stabil)
-        console.log("ROW ID:", id_produk_raw, "PARSED:", id_produk);
-
-        // validasi aman
-        if (!checkbox.is(':checked')) return;
-        if (!qty || qty <= 0) return;
-        if (isNaN(id_produk)) {
-            console.log("❌ ID PRODUK INVALID DI ROW:", row);
-            return;
-        }
-
-        produk.push({
-            id_produk: id_produk,
-            jumlah: qty,
-            harga: harga
-        });
-    });
-
-    console.log("📦 DATA KIRIM:", produk);
-
-    if (produk.length === 0) {
-        Swal.fire('Error', 'Tidak ada produk dipilih', 'error');
-        return;
-    }
-
-    $.ajax({
-        url: URL_RETURN_STORE,
-        type: "POST",
-        headers: {
-            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-        },
-        data: {
-            id_pembelian: id_pembelian,
-            tanggal_retur: tanggal,
-            keterangan: keterangan,
-            produk: produk
-        },
-        success: function (res) {
-            Swal.fire('Sukses', res.message, 'success');
-            $("#modalReturnPembelian").modal('hide');
-            location.reload();
-        },
-        error: function (xhr) {
-            console.log(xhr.responseText);
-            Swal.fire(
-                'Error',
-                xhr.responseJSON?.message ?? 'Gagal simpan return',
-                'error'
-            );
         }
     });
 });

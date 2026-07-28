@@ -420,17 +420,15 @@
                         <option value="">
                             -- Pilih Bulan --
                         </option>
+                            @foreach($namaBulan as $angka => $nama)
 
-                        @foreach($namaBulan as $angka => $nama)
+                                {{-- <option value="{{ $angka }}" {{ $angka < $bulanSekarang ? 'disabled' : '' }}>{{ $nama }}</option> --}}
 
-                            <option value="{{ $angka }}"
-                                {{ $angka < $bulanSekarang ? 'disabled' : '' }}>
+                                <option value="{{ $angka }}">
+                                    {{ $nama }}
+                                </option>
 
-                                {{ $nama }}
-
-                            </option>
-
-                        @endforeach
+                            @endforeach
 
                     </select>
 

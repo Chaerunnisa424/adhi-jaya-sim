@@ -16,15 +16,24 @@ class ProfileController extends Controller
     public function index()
     {
         $user = Auth::user();
+        $role = strtolower($user->role);
 
         /*
         |--------------------------------------------------------------
         | ADMIN = READ ONLY
         |--------------------------------------------------------------
         */
-        if (strtolower($user->role) === 'admin') {
-
+        if ($role === 'admin') {
             return view('admin.profile.index', compact('user'));
+        }
+
+        /*
+        |--------------------------------------------------------------
+        | SUPPLIER = READ ONLY
+        |--------------------------------------------------------------
+        */
+        if ($role === 'supplier') {
+            return view('supplier.profile.index', compact('user'));
         }
 
         /*
@@ -35,6 +44,11 @@ class ProfileController extends Controller
         return view('superadmin.profile.index', compact('user'));
     }
 
+
+
+
+
+
     /*
     |--------------------------------------------------------------------------
     | HALAMAN EDIT PROFILE (BERDASARKAN TYPE)
@@ -43,7 +57,7 @@ class ProfileController extends Controller
     public function edit($type)
     {
         // validasi type biar aman
-        if (!in_array($type, ['nama', 'username', 'email', 'password'])) {
+        if (!in_array($type, ['nama', 'username', 'email', 'no_telp', 'password'])) {
             abort(404);
         }
 
@@ -119,6 +133,26 @@ class ProfileController extends Controller
             return redirect()
                 ->route('superadmin.profile.index')
                 ->with('success', 'Email berhasil diperbarui.');
+        }
+
+        /*
+        |-------------------------
+        | UPDATE NO. TELP (WhatsApp)
+        |-------------------------
+        */
+        if ($type == 'no_telp') {
+
+            $request->validate([
+                'no_telp' => 'nullable|string|max:20',
+            ]);
+
+            $user->update([
+                'no_telp' => $request->no_telp,
+            ]);
+
+            return redirect()
+                ->route('superadmin.profile.index')
+                ->with('success', 'No. Telp berhasil diperbarui.');
         }
 
         /*

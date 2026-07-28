@@ -17,5 +17,7 @@ class KategoriProduk extends Model
 
     protected $fillable = [
         'nama_kategori',
+        'kode_prefix',
     ];
+    
 }

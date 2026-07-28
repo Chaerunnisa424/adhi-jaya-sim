@@ -3,25 +3,28 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, Notifiable;
 
     protected $table = 'users';
     protected $primaryKey = 'id_user';
 
-    public $timestamps = true; // karena ada created_at
+    public $timestamps = true;
 
     protected $fillable = [
         'username',
-        'email',
         'password',
+        'email',
+        'no_telp',
         'nama_lengkap',
         'role',
         'id_cabang',
+        'id_supplier',
     ];
 
     protected $hidden = [
@@ -38,5 +41,8 @@ class User extends Authenticatable
         return $this->belongsTo(Cabang::class, 'id_cabang');
     }
 
-    
+    public function supplierData()
+    {
+        return $this->belongsTo(Supplier::class, 'id_supplier');
+    }
 }

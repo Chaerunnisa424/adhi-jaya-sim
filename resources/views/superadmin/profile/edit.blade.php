@@ -1,353 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.superadmin')
 
-<head>
+@section('title', 'Edit Profile - Adhi Jaya Tani')
 
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="">
-    <meta name="author" content="">
-
-    <title>Adhi Jaya Tani - Profile Superadmin</title>
-
-    <!-- Custom fonts for this template -->
-    <link href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet" type="text/css">
-    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
-
-    <!-- Custom styles for this template -->
-    <link href="{{ asset('css/sb-admin-2.min.css') }}" rel="stylesheet">
-    <!-- di dalam <head> -->
-    <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
-
-
-</head>
-
-<body id="page-top">
-
-    <!-- Page Wrapper -->
-    <div id="wrapper">
-
-        <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-
-<!-- Sidebar - Brand -->
-<a class="sidebar-brand d-flex align-items-center justify-content-center"
-   href="{{ url('/superadmin/dashboard') }}">
-
-    <div class="sidebar-brand-text mx-3">Adhi Jaya Tani</div>
-</a>
-            <!-- Divider -->
-            <hr class="sidebar-divider my-0">
-
-             <!-- Nav Item - Dashboard -->
-            <li class="nav-item ">
-                <a class="nav-link" href="{{ url('/superadmin/dashboard') }}">
-                    <i class="fas fa-fw fa-tachometer-alt"></i>
-                    <span>Dashboard</span></a>
-            </li>
-
-            <!-- Divider -->
-            <hr class="sidebar-divider">
-
-            <!-- Heading -->
-            <div class="sidebar-heading">
-                MASTER DATA
-            </div>
-
-            <!-- Nav Item - Kategori Produk -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/kategoriproduk') }}">
-                    <i class="fas fa-tags mr-2"></i>
-                    <span>Kategori Produk</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Data Produk -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/produk') }}">
-                    <i class="fas fa-box-open"></i>
-                    <span>Data Produk</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Data Supplier -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/supplier') }}">
-                    <i class="fas fa-truck-loading"></i>
-                    <span>Data Supplier</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Data User -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/user') }}">
-                    <i class="fas fa-users"></i>
-                    <span>Data User</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Data Cabang -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/cabang') }}">
-                    <i class="fas fa-building"></i>
-                    <span>Data Cabang</span>
-                </a>
-            </li>
-
-            <!-- Divider -->
-            <hr class="sidebar-divider">
-
-            <!-- Heading -->
-            <div class="sidebar-heading">
-                TRANSAKSI
-            </div>
-
-            <!-- Nav Item - Pembelian -->
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePembelian"
-                    aria-expanded="true" aria-controls="collapsePembelian">
-                    <i class="fas fa-shopping-basket"></i>
-                    <span>Pembelian</span>
-                </a>
-                <div id="collapsePembelian" class="collapse" aria-labelledby="headingPembelian" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Kelola Pembelian:</h6>
-                        <a class="collapse-item" href="{{ url('/superadmin/pembelian/create') }}">Catat Transaksi</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/pembelian') }}">Daftar Transaksi</a>
-                    </div>
-                </div>
-            </li>
-
-            <!-- Nav Item - Penjualan -->
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePenjualan"
-                    aria-expanded="true" aria-controls="collapsePenjualan">
-                    <i class="fas fa-cash-register"></i>
-                    <span>Penjualan</span>
-                </a>
-                <div id="collapsePenjualan" class="collapse" aria-labelledby="headingPenjualan" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Kelola Penjualan:</h6>
-                        <a class="collapse-item" href="{{ url('/superadmin/penjualan/create') }}">Catat Transaksi</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/penjualan') }}">Daftar Transaksi</a>
-                    </div>
-                </div>
-            </li>
-
-            <!-- Nav Item - Pengeluaran -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/pengeluaran') }}">
-                    <i class="fas fa-money-bill-wave"></i>
-                    <span>Pengeluaran</span>
-                </a>
-            </li>
-
-            <!-- Divider -->
-            <hr class="sidebar-divider">
-
-            <!-- Heading -->
-            <div class="sidebar-heading">
-                LAPORAN
-            </div>
-
-            <!-- Nav Item - Laporan Transaksi -->
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLaporan"
-                    aria-expanded="true" aria-controls="collapseLaporan">
-                    <i class="fas fa-file-alt"></i>
-                    <span>Laporan Transaksi</span>
-                </a>
-                <div id="collapseLaporan" class="collapse" aria-labelledby="headingLaporan" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPembelian') }}">Laporan Pembelian</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPenjualan') }}">Laporan Penjualan</a>
-                        <a class="collapse-item" href="{{ url('/superadmin/laporan/LaporanPengeluaran') }}">Laporan Pengeluaran</a>
-                    </div>
-                </div>
-            </li>
-
-            <!-- Nav Item - Laporan Laba & Rugi -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/laporan/Laporan-labarugi') }}">
-                    <i class="fas fa-chart-line"></i>
-                    <span>Laporan Laba & Rugi</span>
-                </a>
-            </li>
-
-            <!-- Divider -->
-            <hr class="sidebar-divider d-none d-md-block">
-
-            <!-- Heading -->
-            <div class="sidebar-heading">
-                ANALISIS
-            </div>
-
-            <!-- Nav Item - Keuntungan Produk -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/analisis-keuntungan') }}">
-                    <i class="fas fa-balance-scale"></i>
-                    <span>Keuntungan Produk</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Prediksi Permintaan Produk -->
-            <li class="nav-item">
-                <a class="nav-link" href="{{ url('/superadmin/analisis-permintaan') }}">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Prediksi Permintaan Produk</span>
-                </a>
-            </li>
-
-        </ul>
-        <!-- End of Sidebar -->
-
-        <!-- Content Wrapper -->
-        <div id="content-wrapper" class="d-flex flex-column">
-
-            <!-- Main Content -->
-            <div id="content">
-
-                <!-- Topbar -->
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-
-                    <!-- Sidebar Toggle (Topbar) -->
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-                        <i class="fa fa-bars"></i>
-                    </button>
-
-                    <!-- Topbar Search -->
-                    <form
-                        class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
-                        <div class="input-group">
-                            <input type="text" class="form-control bg-light border-0 small" placeholder="Cari..."
-                                aria-label="Search" aria-describedby="basic-addon2">
-                            <div class="input-group-append">
-                                <button class="btn btn-primary" type="button">
-                                    <i class="fas fa-search fa-sm"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-
-                    <!-- Topbar Navbar -->
-                    <ul class="navbar-nav ml-auto">
-
-                        <!-- Nav Item - Search Dropdown (Visible Only XS) -->
-                        <li class="nav-item dropdown no-arrow d-sm-none">
-                            <a class="nav-link dropdown-toggle" href="#" id="searchDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <i class="fas fa-search fa-fw"></i>
-                            </a>
-                            <!-- Dropdown - Messages -->
-                            <div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in"
-                                aria-labelledby="searchDropdown">
-                                <form class="form-inline mr-auto w-100 navbar-search">
-                                    <div class="input-group">
-                                        <input type="text" class="form-control bg-light border-0 small"
-                                            placeholder="Search for..." aria-label="Search"
-                                            aria-describedby="basic-addon2">
-                                        <div class="input-group-append">
-                                            <button class="btn btn-primary" type="button">
-                                                <i class="fas fa-search fa-sm"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </li>
-
-
-                        
-<!-- Nav Item - Alerts -->
-<li class="nav-item dropdown no-arrow mx-1">
-    <a class="nav-link dropdown-toggle" href="#" id="alertsDropdown" role="button"
-        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-
-        <i class="fas fa-bell fa-fw"></i>
-
-        @if(isset($unreadCount) && $unreadCount > 0)
-            <span class="badge badge-danger badge-counter">
-                {{ $unreadCount > 99 ? '99+' : $unreadCount }}
-            </span>
-        @endif
-    </a>
-
-    <div class="dropdown-list dropdown-menu dropdown-menu-right shadow animated--grow-in"
-        aria-labelledby="alertsDropdown">
-
-        <h6 class="dropdown-header">
-            Notifikasi
-        </h6>
-
-        @forelse($notifikasi ?? [] as $notif)
-            <a class="dropdown-item d-flex align-items-center" href="#">
-                <div class="mr-3">
-                    <div class="icon-circle bg-primary">
-                        <i class="fas fa-bell text-white"></i>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="small text-gray-500">
-                        {{ \Carbon\Carbon::parse($notif->created_at)->format('d M Y H:i') }}
-                    </div>
-
-                    <span class="{{ $notif->status == 'unread' ? 'font-weight-bold' : '' }}">
-                        {{ $notif->pesan }}
-                    </span>
-                </div>
-            </a>
-        @empty
-            <a class="dropdown-item text-center small text-gray-500">
-                Tidak ada notifikasi
-            </a>
-        @endforelse
-
-        <a class="dropdown-item text-center small text-gray-500">
-            Tampilkan Semua Notifikasi
-        </a>
-    </div>
-</li>
-
-<div class="topbar-divider d-none d-sm-block"></div>
-
-
-                        <!-- Nav Item - User Information -->
-                        <li class="nav-item dropdown no-arrow">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">Super Admin</span>
-                                <img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
-                            </a>
-                            <!-- Dropdown - User Information -->
-                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                                aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="{{ route('superadmin.profile.index') }}">
-                                    <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Profile
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
-                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Logout
-                                </a>
-                            </div>
-                        </li>
-
-
-                    </ul>
-
-                </nav>
-                <!-- End of Topbar -->
-                
-                
-                
-              @php
+@php
     $user = auth()->user();
 @endphp
 
-<div class="container-fluid">
+@section('content')
 
     <!-- HEADER -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -362,6 +21,8 @@
                     Edit Username
                 @elseif($type == 'email')
                     Edit Email
+                @elseif($type == 'no_telp')
+                    Edit No. Telp
                 @elseif($type == 'password')
                     Edit Password
                 @endif
@@ -376,6 +37,8 @@
                     Perbarui username akun administrator
                 @elseif($type == 'email')
                     Perbarui email akun administrator
+                @elseif($type == 'no_telp')
+                    Perbarui nomor WhatsApp untuk menerima notifikasi sistem
                 @elseif($type == 'password')
                     Perbarui password akun administrator
                 @endif
@@ -442,6 +105,8 @@
                             Form Edit Username
                         @elseif($type == 'email')
                             Form Edit Email
+                        @elseif($type == 'no_telp')
+                            Form Edit No. Telp
                         @elseif($type == 'password')
                             Form Edit Password
                         @endif
@@ -460,7 +125,8 @@
                 <div class="card-body p-lg-5 p-4">
 
                     <form action="{{ route('superadmin.profile.update', $type) }}"
-                        method="POST">
+                        method="POST"
+                        {{ $type == 'no_telp' ? 'onsubmit="return gabungNoTelpProfile(this)"' : '' }}>
 
                         @csrf
                         @method('PUT')
@@ -572,6 +238,59 @@
 
 
                         {{-- =========================
+                            EDIT NO. TELP (+62)
+                        ========================== --}}
+                        @if($type == 'no_telp')
+
+                        <div class="form-group mb-4">
+
+                            <label class="font-weight-bold text-gray-700">
+                                No. Telp (WhatsApp)
+                            </label>
+
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"
+                                        style="
+                                            border-radius:14px 0 0 14px;
+                                            background:#F7FAF5;
+                                            border-color:#ced4da;
+                                        ">
+                                        <i class="fas fa-phone mr-1"></i> +62
+                                    </span>
+                                </div>
+                                <input type="tel"
+                                    class="form-control no_telp_local_profile @error('no_telp') is-invalid @enderror"
+                                    placeholder="85xxxxxxxxxx"
+                                    pattern="8[0-9]{8,12}"
+                                    maxlength="13"
+                                    title="Masukkan nomor tanpa 0 di depan, contoh: 85123456789"
+                                    value="{{ old('no_telp', preg_replace('/^(\+62|62|0)/', '', $user->no_telp ?? '')) }}"
+                                    style="
+                                        height:52px;
+                                        border-radius:0 14px 14px 0;
+                                    ">
+                                <input type="hidden" name="no_telp" class="no_telp_hidden_profile">
+                            </div>
+
+                            @error('no_telp')
+                                <div class="invalid-feedback d-block">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+
+                            <small class="form-text text-muted">
+                                Dipakai untuk menerima notifikasi WhatsApp (misal saat PO ditolak supplier).
+                                Contoh: 85123456789 (tanpa angka 0 di depan)
+                            </small>
+
+                        </div>
+
+                        @endif
+
+
+
+                        {{-- =========================
                             EDIT PASSWORD
                         ========================== --}}
                         @if($type == 'password')
@@ -652,16 +371,16 @@
 
 
                         <!-- BUTTON -->
-<div class="modal-footer border-0 px-0 pt-4">
+                        <div class="modal-footer border-0 px-0 pt-4">
 
-    <button type="submit" class="btn btn-primary ml-auto shadow-sm px-4">
+                            <button type="submit" class="btn btn-primary ml-auto shadow-sm px-4">
 
-        <i class="fas fa-save mr-2"></i>
-        Simpan Perubahan
+                                <i class="fas fa-save mr-2"></i>
+                                Simpan Perubahan
 
-    </button>
+                            </button>
 
-</div>
+                        </div>
 
                     </form>
 
@@ -673,104 +392,22 @@
 
     </div>
 
-</div>
+@endsection
 
-</div>
-<!-- End of Main Content -->
+@if(isset($type) && $type == 'no_telp')
+@push('scripts')
+<script>
+function gabungNoTelpProfile(form) {
+    var localInput  = form.querySelector('.no_telp_local_profile');
+    var hiddenInput = form.querySelector('.no_telp_hidden_profile');
 
+    if (!localInput || !hiddenInput) return true;
 
-<!-- Footer -->
-<footer class="sticky-footer bg-white">
+    var angka = localInput.value.replace(/[^0-9]/g, '');
+    hiddenInput.value = angka ? ('+62' + angka) : '';
 
-    <div class="container my-auto">
-
-        <div class="copyright text-center my-auto">
-
-            <span>
-                Copyright &copy; Chaerunnisa Salsabila 2026
-            </span>
-
-        </div>
-
-    </div>
-
-</footer>
-<!-- End of Footer -->
-
-</div>
-<!-- End of Content Wrapper -->
-
-</div>
-<!-- End of Page Wrapper -->
-
-
-<!-- Scroll to Top Button-->
-<a class="scroll-to-top rounded" href="#page-top">
-
-    <i class="fas fa-angle-up"></i>
-
-</a>
-
-
-<!-- Logout Modal-->
-<div class="modal fade" id="logoutModal" tabindex="-1" role="dialog"
-    aria-labelledby="logoutModalLabel" aria-hidden="true">
-
-    <div class="modal-dialog" role="document">
-
-        <div class="modal-content">
-
-            <div class="modal-header">
-
-                <h5 class="modal-title" id="logoutModalLabel">
-                    Keluar dari Aplikasi?
-                </h5>
-
-                <button class="close" type="button" data-dismiss="modal"
-                    aria-label="Tutup">
-
-                    <span aria-hidden="true">×</span>
-
-                </button>
-
-            </div>
-
-            <div class="modal-body">
-                Pilih "Logout" di bawah ini jika Anda yakin ingin mengakhiri sesi saat ini.
-            </div>
-
-            <div class="modal-footer">
-
-                <button class="btn btn-secondary equal-btn"
-                    type="button" data-dismiss="modal">
-
-                    Batal
-
-                </button>
-
-                <a class="btn btn-primary equal-btn" href="/">
-                    Logout
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-<!-- Bootstrap core JavaScript -->
-<script src="{{ asset('vendor/jquery/jquery.min.js') }}"></script>
-
-<script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-
-<!-- Core plugin JavaScript -->
-<script src="{{ asset('vendor/jquery-easing/jquery.easing.min.js') }}"></script>
-
-<!-- Custom scripts -->
-<script src="{{ asset('js/sb-admin-2.min.js') }}"></script>
-
-</body>
-</html>
+    return true;
+}
+</script>
+@endpush
+@endif

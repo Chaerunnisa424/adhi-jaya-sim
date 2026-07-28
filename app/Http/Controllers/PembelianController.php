@@ -87,27 +87,72 @@ public function index(Request $request)
     /* =========================
     CREATE FORM
     ========================== */
-    public function create()
-    {
-        $user = auth()->user();
+    public function create(Request $request)
+{
+    $user = auth()->user();
 
-        if (!$user) {
-            abort(403, 'Unauthorized');
-        }
-
-        $suppliers = Supplier::orderBy('nama_supplier')->get();
-        $produk = collect();
-
-        $kodeTransaksi = $this->generateKodeTransaksi();
-
-        if ($user->role === 'Super Admin') {
-            $cabang = DB::table('cabang')->get();
-
-            return view('superadmin.pembelian.create', compact('suppliers', 'cabang', 'produk', 'kodeTransaksi'));
-        }
-
-        return view('admin.pembelian.create', compact('suppliers', 'produk', 'kodeTransaksi'));
+    if (!$user) {
+        abort(403, 'Unauthorized');
     }
+
+    $suppliers = Supplier::orderBy('nama_supplier')->get();
+    $produk = collect();
+
+    $kodeTransaksi = $this->generateKodeTransaksi();
+
+    $prefillPO = null;
+
+    if ($request->filled('id_po')) {
+        $po = DB::table('purchase_order')
+            ->where('id_po', $request->id_po)
+            ->where('status', 'Diterima')
+            ->first();
+
+        if ($po) {
+            $sudahDicatat = DB::table('pembelian')->where('id_po', $po->id_po)->exists();
+
+            // =========================================================
+            // GUARD: kalau PO ini SUDAH pernah dicatat, jangan tampilkan
+            // form kosong/keisi lagi — redirect balik ke daftar PO dengan
+            // pesan yang jelas. Ini mencegah kebingungan kalau admin
+            // membuka ulang link lama (WA notif, bookmark, dsb) setelah
+            // pembelian sudah tercatat.
+            // =========================================================
+            if ($sudahDicatat) {
+
+                $routeIndex = $user->role === 'Super Admin'
+                    ? 'superadmin.purchase-order.index'
+                    : 'admin.purchase-order.index';
+
+                return redirect()
+                    ->route($routeIndex)
+                    ->with('error', 'PO ' . $po->kode_po . ' sudah pernah dicatat pembeliannya.');
+            }
+
+            $detailPO = DB::table('detail_purchase_order as dpo')
+                ->join('produk', 'produk.id_produk', '=', 'dpo.id_produk')
+                ->select('dpo.*', 'produk.nama_produk', 'produk.kode_produk')
+                ->where('dpo.id_po', $po->id_po)
+                ->get();
+
+            $prefillPO = [
+                'id_po'       => $po->id_po,
+                'kode_po'     => $po->kode_po,
+                'id_supplier' => $po->id_supplier,
+                'id_cabang'   => $po->id_cabang,
+                'produk'      => $detailPO,
+            ];
+        }
+    }
+
+    if ($user->role === 'Super Admin') {
+        $cabang = DB::table('cabang')->get();
+
+        return view('superadmin.pembelian.create', compact('suppliers', 'cabang', 'produk', 'kodeTransaksi', 'prefillPO'));
+    }
+
+    return view('admin.pembelian.create', compact('suppliers', 'produk', 'kodeTransaksi', 'prefillPO'));
+}
 
     /* =========================
     GENERATE KODE TRANSAKSI (PREVIEW)
@@ -208,17 +253,18 @@ public function getProdukBySupplier(int $id_supplier)
         }
 
         $validated = $request->validate([
-            'tgl_transaksi'        => 'required|date',
-            'supplier'              => 'required|exists:supplier,id_supplier',
-            'produk'                => 'required|array|min:1',
-            'produk.*.kode'         => 'required|string',
-            'produk.*.jumlah'       => 'required|integer|min:1',
-            'produk.*.harga_beli'   => 'required|numeric|min:0',
+    'tgl_transaksi'        => 'required|date',
+    'supplier'              => 'required|exists:supplier,id_supplier',
+    'produk'                => 'required|array|min:1',
+    'produk.*.kode'         => 'required|string',
+    'produk.*.jumlah'       => 'required|integer|min:1',
+    'produk.*.harga_beli'   => 'required|numeric|min:0',
+    'id_po'                 => 'nullable|exists:purchase_order,id_po',
 
-            'id_cabang' => ($user->role ?? null) == 'Super Admin'
-                ? 'required|exists:cabang,id_cabang'
-                : 'nullable'
-        ]);
+    'id_cabang' => ($user->role ?? null) == 'Super Admin'
+        ? 'required|exists:cabang,id_cabang'
+        : 'nullable'
+]);
 
         DB::beginTransaction();
 
@@ -238,6 +284,40 @@ public function getProdukBySupplier(int $id_supplier)
 
             if (!$idCabang) {
                 throw new Exception("Cabang tidak ditemukan");
+            }
+
+            // ===============================
+            // GUARD ANTI-DUPLIKAT: id_po sudah pernah dicatat?
+            // WAJIB di server — tombol UI yang disembunyikan saja tidak
+            // cukup, karena bisa dilewati lewat back button, tab lain,
+            // reload dengan URL lama, atau race condition dua request
+            // hampir bersamaan.
+            //
+            // lockForUpdate() mengunci baris purchase_order ini selama
+            // transaksi berjalan, jadi kalau ada request kedua untuk
+            // id_po yang sama masuk hampir bersamaan, request kedua akan
+            // menunggu request pertama commit dulu, baru pengecekan
+            // "$sudahAda" di bawah akan mendeteksi duplikatnya dengan
+            // benar (tidak ada celah race condition).
+            // ===============================
+            if (!empty($validated['id_po'])) {
+
+                $poLocked = DB::table('purchase_order')
+                    ->where('id_po', $validated['id_po'])
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$poLocked || $poLocked->status !== 'Diterima') {
+                    throw new Exception("PO ini belum berstatus Diterima, tidak bisa dicatat pembeliannya.");
+                }
+
+                $sudahAda = DB::table('pembelian')
+                    ->where('id_po', $validated['id_po'])
+                    ->exists();
+
+                if ($sudahAda) {
+                    throw new Exception("Pembelian untuk PO ini sudah pernah dicatat sebelumnya.");
+                }
             }
 
             // ===============================
@@ -265,6 +345,7 @@ public function getProdukBySupplier(int $id_supplier)
                 'kode_transaksi' => $kodeTransaksi,
                 'tgl_pembelian'  => $validated['tgl_transaksi'],
                 'id_supplier'    => $validated['supplier'],
+                'id_po'          => $validated['id_po'] ?? null,
                 'id_user'        => $idUser,
                 'id_cabang'      => $idCabang,
                 'total_bayar'    => $total,
@@ -325,7 +406,12 @@ public function getProdukBySupplier(int $id_supplier)
             return response()->json([
                 'status'         => 'success',
                 'message'        => 'Berhasil simpan',
-                'kode_transaksi' => $kodeTransaksi
+                'kode_transaksi' => $kodeTransaksi,
+                // Dipakai JS untuk menentukan alur setelah simpan:
+                // true  -> transaksi dari PO, redirect ke daftar PO
+                //          supaya badge "Sudah Dicatat" langsung terlihat
+                // false -> transaksi manual, tetap di halaman & reset form
+                'from_po'        => !empty($validated['id_po']),
             ]);
 
         } catch (Exception $e) {

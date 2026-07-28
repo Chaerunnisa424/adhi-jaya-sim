@@ -49,6 +49,8 @@ class AuthController extends Controller
             'super admin', 'superadmin' =>
                 redirect('/superadmin/dashboard'),
 
+            'supplier' => redirect('/supplier/dashboard'),
+
             default => back()->with('error', 'Role tidak valid'),
         };
     }

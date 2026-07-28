@@ -18,9 +18,10 @@ class RoleMiddleware
 
         // 🔥 mapping role dari route ke format DB
         $roleMap = [
-            'admin' => 'admin',
+            'admin'      => 'admin',
             'superadmin' => 'super admin',
-            'super admin' => 'super admin',
+            'super admin'=> 'super admin',
+            'supplier'   => 'supplier',
         ];
 
         $requiredRole = $roleMap[strtolower($role)] ?? $role;

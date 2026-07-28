@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FonnteService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Exception;
 
 class ReturPembelianController extends Controller
@@ -24,44 +26,50 @@ class ReturPembelianController extends Controller
      * Buka halaman retur dari tombol pembelian
      */
     public function create($id)
-    {
-        $pembelian = DB::table('pembelian')
-            ->join(
-                'supplier',
-                'supplier.id_supplier',
-                '=',
-                'pembelian.id_supplier'
-            )
-            ->select(
-                'pembelian.*',
-                'supplier.nama_supplier'
-            )
-            ->where('pembelian.id_pembelian', $id)
-            ->first();
+{
+    $pembelian = DB::table('pembelian')
+        ->join(
+            'supplier',
+            'supplier.id_supplier',
+            '=',
+            'pembelian.id_supplier'
+        )
+        ->select(
+            'pembelian.*',
+            'supplier.nama_supplier'
+        )
+        ->where('pembelian.id_pembelian', $id)
+        ->first();
 
-        if (!$pembelian) {
-            abort(404);
-        }
+    if (!$pembelian) {
+        abort(404);
+    }
 
-        if (auth()->user()->role == 'Super Admin') {
-            return view(
-                'superadmin.pembelian.retur',
-                compact('pembelian')
-            );
-        }
+    // TAMBAHAN: admin cabang hanya boleh buka retur milik pembelian cabangnya sendiri
+    if (auth()->user()->role !== 'Super Admin'
+        && $pembelian->id_cabang != auth()->user()->id_cabang) {
+        abort(403, 'Anda tidak punya akses ke pembelian ini');
+    }
 
+    if (auth()->user()->role == 'Super Admin') {
         return view(
-            'admin.pembelian.retur',
+            'superadmin.pembelian.retur',
             compact('pembelian')
         );
     }
+
+    return view(
+        'admin.pembelian.retur',
+        compact('pembelian')
+    );
+}
 
 
 
     /**
      * Ambil detail pembelian untuk AJAX
      */
-  public function getPembelian($id)
+ public function getPembelian($id)
 {
     $pembelian = DB::table('pembelian')
         ->leftJoin('supplier', 'supplier.id_supplier', '=', 'pembelian.id_supplier')
@@ -77,6 +85,15 @@ class ReturPembelianController extends Controller
             'status' => 'error',
             'message' => 'Pembelian tidak ditemukan'
         ], 404);
+    }
+
+    // TAMBAHAN: admin cabang hanya boleh lihat detail pembelian cabangnya sendiri
+    if (auth()->user()->role !== 'Super Admin'
+        && $pembelian->id_cabang != auth()->user()->id_cabang) {
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Anda tidak punya akses ke pembelian ini'
+        ], 403);
     }
 
     $detail = DB::table('detail_pembelian')
@@ -261,9 +278,13 @@ class ReturPembelianController extends Controller
 
             DB::commit();
 
+            // Kirim notifikasi WA ke supplier SETELAH commit sukses,
+            // supaya kalau Fonnte gagal/timeout, data retur tetap tersimpan.
+            $this->notifikasiSupplierReturBaru($idRetur);
+
             return response()->json([
                 'status' => 'success',
-                'message' => 'Retur berhasil disimpan'
+                'message' => 'Retur berhasil dikirim ke supplier, menunggu respon persetujuan'
             ]);
 
         } catch (Exception $e) {
@@ -277,12 +298,62 @@ class ReturPembelianController extends Controller
         }
     }
 
+    /**
+     * Helper: kirim notifikasi WA ke supplier saat ada retur baru
+     * yang butuh direspon (setuju/tolak).
+     */
+    private function notifikasiSupplierReturBaru(int $idRetur): void
+    {
+        $retur = DB::table('retur_pembelian as r')
+            ->join('pembelian as p', 'p.id_pembelian', '=', 'r.id_pembelian')
+            ->join('cabang', 'cabang.id_cabang', '=', 'r.id_cabang')
+            ->join('supplier', 'supplier.id_supplier', '=', 'p.id_supplier')
+            ->select(
+                'r.id_retur',
+                'r.total_retur',
+                'p.kode_transaksi',
+                'cabang.nama_cabang',
+                'supplier.nama_supplier',
+                'supplier.no_telp'
+            )
+            ->where('r.id_retur', $idRetur)
+            ->first();
 
+        if (!$retur) {
+            Log::warning('WA Retur Baru tidak dikirim: data retur tidak ditemukan', [
+                'id_retur' => $idRetur,
+            ]);
+            return;
+        }
 
-   public function updateStatus(Request $request, $id)
+        if (empty($retur->no_telp)) {
+            Log::warning('WA Retur Baru tidak dikirim: supplier tidak punya no_telp', [
+                'id_retur'      => $idRetur,
+                'nama_supplier' => $retur->nama_supplier,
+            ]);
+            return;
+        }
+
+        $totalFormatted = number_format($retur->total_retur, 0, ',', '.');
+
+        $pesan = "Halo *{$retur->nama_supplier}*,\n\n"
+            . "Ada pengajuan retur baru untuk transaksi *{$retur->kode_transaksi}* "
+            . "dari cabang *{$retur->nama_cabang}* dengan total *Rp{$totalFormatted}*.\n\n"
+            . "Mohon segera ditinjau dan direspon (setuju/tolak) melalui link berikut:\n"
+            . "https://simtoktan.my.id/supplier/retur-pembelian/{$retur->id_retur}";
+
+        $hasil = FonnteService::kirimPesan($retur->no_telp, $pesan);
+
+        Log::info('Hasil kirim WA Retur Baru: ' . ($hasil ? 'sukses' : 'gagal'), [
+            'kode_transaksi' => $retur->kode_transaksi,
+            'penerima'       => $retur->nama_supplier,
+        ]);
+    }
+
+  public function updateStatus(Request $request, $id)
 {
     $request->validate([
-        'status' => 'required|in:menunggu,diganti,refund,ditolak'
+        'status' => 'required|in:diganti,ditolak'
     ]);
 
     DB::beginTransaction();
@@ -297,22 +368,38 @@ class ReturPembelianController extends Controller
             throw new Exception('Data retur tidak ditemukan');
         }
 
+        // TAMBAHAN: admin cabang hanya boleh update retur cabangnya sendiri
+        if (auth()->user()->role !== 'Super Admin'
+            && $retur->id_cabang != auth()->user()->id_cabang) {
+            throw new Exception('Anda tidak punya akses ke retur ini');
+        }
+
         $statusLama = $retur->status;
         $statusBaru = $request->status;
 
         /*
         |--------------------------------------------------------------------------
-        | Kembalikan stok jika:
-        | menunggu -> diganti
-        | menunggu -> ditolak
+        | Endpoint ini dipakai ADMIN maupun SUPERADMIN untuk tahap terakhir retur:
+        | mengonfirmasi barang pengganti fisik sudah sampai (-> diganti),
+        | atau membatalkan retur yang sudah disetujui supplier tapi tidak
+        | kunjung dikirim (-> ditolak). Admin dibatasi hanya untuk retur
+        | di cabangnya sendiri (lihat pengecekan id_cabang di atas).
+        |
+        | Transisi menunggu -> disetujui/ditolak adalah domain SUPPLIER,
+        | lewat SupplierReturController, TIDAK lewat endpoint ini.
         |--------------------------------------------------------------------------
         */
+        if ($statusLama !== 'disetujui') {
+            throw new Exception(
+                "Retur ini belum disetujui supplier (status saat ini: {$statusLama}). " .
+                "Tidak bisa dikonfirmasi selesai."
+            );
+        }
+        
 
-        if (
-            $statusLama === 'menunggu' &&
-            in_array($statusBaru, ['diganti', 'ditolak'])
-        ) {
-
+            // Stok balik nambah di kedua kasus: baik barang pengganti sampai (diganti),
+            // maupun retur dibatalkan setelah sempat disetujui (ditolak) —
+            // sama-sama berarti barang cacat yang tadi "ditahan" balik ke stok jual.
             $detailRetur = DB::table('detail_retur_pembelian')
                 ->where('id_retur', $id)
                 ->get();
@@ -324,31 +411,32 @@ class ReturPembelianController extends Controller
                     ->where('id_cabang', $retur->id_cabang)
                     ->increment('stok', $item->jumlah);
             }
-        }
 
-        DB::table('retur_pembelian')
-            ->where('id_retur', $id)
-            ->update([
-                'status' => $statusBaru,
-                'updated_at' => now()
+            DB::table('retur_pembelian')
+                ->where('id_retur', $id)
+                ->update([
+                    'status' => $statusBaru,
+                    'updated_at' => now()
+                ]);
+
+            DB::commit();
+
+            return response()->json([
+                'success' => true,
+                'message' => $statusBaru === 'diganti'
+                    ? 'Retur selesai — barang pengganti sudah tercatat masuk ke stok.'
+                    : 'Retur dibatalkan, stok dikembalikan.'
             ]);
 
-        DB::commit();
+        } catch (Exception $e) {
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Status retur berhasil diperbarui'
-        ]);
+            DB::rollBack();
 
-    } catch (Exception $e) {
-
-        DB::rollBack();
-
-        return response()->json([
-            'success' => false,
-            'message' => $e->getMessage()
-        ], 500);
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
-}
 
 }

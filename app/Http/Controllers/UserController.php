@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Cabang;
+use App\Models\Supplier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
@@ -12,13 +14,31 @@ class UserController extends Controller
     public function index()
     {
         $data = User::withTrashed()
-            ->with('cabang')
+            ->with(['cabang', 'supplierData'])
             ->where('role', '!=', 'Super Admin')
             ->get();
 
-        $cabang = \App\Models\Cabang::whereNull('deleted_at')->get();
+        $cabang   = Cabang::whereNull('deleted_at')->get();
+        $supplier = Supplier::whereNull('deleted_at')->get();
 
-        return view('superadmin.user.index', compact('data', 'cabang'));
+        return view('superadmin.user.index', compact('data', 'cabang', 'supplier'));
+    }
+
+    private function normalizeNoTelp($input)
+    {
+        if (empty($input)) {
+            return null;
+        }
+
+        $angka = preg_replace('/\D/', '', $input);
+
+        if (str_starts_with($angka, '62')) {
+            $angka = substr($angka, 2);
+        } elseif (str_starts_with($angka, '0')) {
+            $angka = substr($angka, 1);
+        }
+
+        return '+62' . $angka;
     }
 
     /* =========================
@@ -26,21 +46,27 @@ class UserController extends Controller
     ========================== */
     public function store(Request $request)
     {
+        
         $request->validate([
             'nama_lengkap' => 'required',
             'username'     => 'required|unique:users,username',
             'email'        => 'nullable|email|unique:users,email',
+            'no_telp'      => 'nullable|string|max:20',
             'password'     => 'required',
-            'id_cabang'    => 'required|integer',
+            'role'         => 'required|in:Admin,Supplier',
+            'id_cabang'    => 'required_if:role,Admin|nullable|integer',
+            'id_supplier'  => 'required_if:role,Supplier|nullable|integer',
         ]);
 
         User::create([
             'nama_lengkap' => $request->nama_lengkap,
             'username'     => $request->username,
             'email'        => $request->email,
+            'no_telp' => $this->normalizeNoTelp($request->no_telp),
             'password'     => Hash::make($request->password),
-            'role'         => 'Admin',
-            'id_cabang'    => $request->id_cabang,
+            'role'         => $request->role,
+            'id_cabang'    => $request->role == 'Admin' ? $request->id_cabang : null,
+            'id_supplier'  => $request->role == 'Supplier' ? $request->id_supplier : null,
         ]);
 
         return back()->with('success', 'User berhasil ditambahkan.');
@@ -51,11 +77,16 @@ class UserController extends Controller
     ========================== */
     public function update(Request $request, $id)
     {
+        
+        
         $request->validate([
             'nama_lengkap' => 'required',
             'username'     => 'required|unique:users,username,' . $id . ',id_user',
             'email'        => 'nullable|email|unique:users,email,' . $id . ',id_user',
-            'id_cabang'    => 'required|integer',
+            'no_telp'      => 'nullable|string|max:20',
+            'role'         => 'required|in:Admin,Supplier',
+            'id_cabang'    => 'required_if:role,Admin|nullable|integer',
+            'id_supplier'  => 'required_if:role,Supplier|nullable|integer',
         ]);
 
         $user = User::findOrFail($id);
@@ -64,7 +95,10 @@ class UserController extends Controller
             'nama_lengkap' => $request->nama_lengkap,
             'username'     => $request->username,
             'email'        => $request->email,
-            'id_cabang'    => $request->id_cabang,
+            'no_telp' => $this->normalizeNoTelp($request->no_telp),
+            'role'         => $request->role,
+            'id_cabang'    => $request->role == 'Admin' ? $request->id_cabang : null,
+            'id_supplier'  => $request->role == 'Supplier' ? $request->id_supplier : null,
         ];
 
         if (!empty($request->password)) {
@@ -100,23 +134,23 @@ class UserController extends Controller
         return back()->with('success', 'User berhasil diaktifkan kembali.');
     }
 
-
     /* =========================
-       NONAKTIFKAN PASSWORD
+       UBAH STATUS (Aktif/Nonaktif)
     ========================== */
-public function ubahStatus($id)
-{
-    $user = User::findOrFail($id);
+    public function ubahStatus($id)
+    {
+        $user = User::findOrFail($id);
 
-    $user->status = $user->status == 'Aktif'
-        ? 'Nonaktif'
-        : 'Aktif';
+        $user->status = $user->status == 'Aktif'
+            ? 'Nonaktif'
+            : 'Aktif';
 
-    $user->save();
+        $user->save();
 
-    return back()->with('success', 'Status user berhasil diperbarui.');
-}
+        return back()->with('success', 'Status user berhasil diperbarui.');
+    }
 
+    
 
     /* =========================
        LOGOUT

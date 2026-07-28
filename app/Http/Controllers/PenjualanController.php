@@ -29,7 +29,7 @@ class PenjualanController extends Controller
         $kode = $request->filter_kode;
         $tanggal = $request->filter_tanggal;
         $cabangId = $request->filter_cabang;
-        $show = $request->show ?? 5;
+        $show = $request->show ?? 10;
 
         $cabang = Cabang::all();
 
@@ -126,6 +126,7 @@ class PenjualanController extends Controller
                     'p.kode_produk',
                     'p.nama_produk',
                     'p.harga_jual',
+                    'p.barcode',
                     'sc.stok',
                     'sc.stok_minimum'
                 )
@@ -379,6 +380,7 @@ class PenjualanController extends Controller
                 'p.kode_produk',
                 'p.nama_produk',
                 'p.harga_jual',
+                'p.barcode', 
                 'sc.stok',
                 'sc.stok_minimum'
             )
